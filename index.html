@@ -401,9 +401,18 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .nsl{display:flex;align-items:center;gap:5px;justify-content:flex-end;margin-top:10px;font-size:11px;color:var(--mute)}.nsl i{width:12px;height:12px;border-radius:4px;background:color-mix(in srgb,var(--neg) calc(var(--o)*100%),var(--c2))}.nsl i.z{background:color-mix(in srgb,var(--pos) 22%,var(--c2));margin-inline-start:8px}
 .hbv{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;margin:12px 0 8px}.hbv>div{background:var(--c2);border-radius:14px;padding:8px 10px}.hbv b{font-size:15px;font-weight:800}.hbv .big b{font-size:17px}
 .hbh,.hbg{font-size:13px;line-height:1.9}.hbg{margin-top:4px;color:var(--mute)}.hbn{display:block;color:var(--mute);font-size:11px;margin-top:6px}
+/* v1.10 */
+.undo{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:60;display:flex;align-items:center;gap:14px;background:var(--txt);color:var(--bg);border-radius:16px;padding:10px 12px 10px 16px;font-size:13.5px;font-weight:600;box-shadow:0 12px 30px -10px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;white-space:nowrap}
+.undo.open{opacity:1;pointer-events:auto;transform:translate(-50%,0)}.undo button{background:none;border:0;color:var(--y);font-weight:800;font-size:14px;padding:4px 6px}html.l .undo button{color:var(--p,#8b5cf6)}
+@media (min-width:1024px){.undo{bottom:32px;left:calc(50% + 136px)}}
+.chh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.chb{color:var(--mute);font-size:11.5px;background:var(--c2);border-radius:99px;padding:2px 10px}
+.chv{display:flex;align-items:baseline;gap:6px;margin:10px 0 2px}.chv b{font-size:22px;font-weight:800}.chv small{color:var(--mute);font-size:12.5px}
+.chs{font-size:12.5px;margin-top:8px;color:var(--mute)}.chc .lnk{background:none;border:0;color:var(--mute);font-size:12px;padding:8px 0 0;text-decoration:underline}
+.chc.ov{border-color:color-mix(in srgb,var(--neg) 40%,var(--line))}
 </style>
 </head>
 <body>
+<div id="undo" class="undo" role="status"><span></span><button type="button" onclick="undoDel()">برگردون</button></div>
 <div class="top">
   <div class="seg" id="seg" role="tablist"><button data-m="d">روزانه</button><button data-m="m">ماهانه</button><button data-m="y">سالانه</button></div>
   <select id="md" aria-label="بازه" hidden><option value="d">روزانه</option><option value="m">ماهانه</option><option value="y">سالانه</option></select>
@@ -601,6 +610,22 @@ function list(){
   return h;
 }
 const vTx=()=>chartBoth()+`<input class="srch" id="q" placeholder="جستجو در تراکنش‌ها..." value="${esc(Q)}">${BR?`<button class="chip on" data-act="bclr" style="margin:4px 0 2px">فیلتر: ${BR.full} ✕</button>`:''}<div class="chips" style="margin:6px 0 4px">${[['','همه'],...S.accs.map(a=>[a.id,a.n])].map(([v,x])=>`<button class="chip${FA===v?' on':''}" data-act="facc" data-v="${v}">${esc(x)}</button>`).join('')}</div>${(()=>{const L=allTags();return L.length?`<div class="chips" style="margin:2px 0 4px">${[['','🏷 همه‌ی برچسب‌ها'],...L.map(t=>[t,t])].map(([v,x])=>`<button class="chip${TG===v?' on':''}" data-act="ftag" data-v="${esc(v)}">${esc(x)}</button>`).join('')}</div>`:''})()}<div id="txl">${list()}</div>`;
+
+// ---- v1.10: undo delete + monthly challenge
+let UNDO=null,UT=0;
+function delTx(x,after){if(!x)return;const i=S.tx.indexOf(x);if(i<0)return;S.tx.splice(i,1);save();if(after)after();render();UNDO={x,i};clearTimeout(UT);const u=$('undo');u.querySelector('span').textContent=(x.t==='tr'?'انتقال':'تراکنش')+' '+f(x.a)+' حذف شد';u.classList.add('open');UT=setTimeout(()=>{u.classList.remove('open');UNDO=null},6000)}
+function undoDel(){if(!UNDO)return;S.tx.splice(Math.min(UNDO.i,S.tx.length),0,UNDO.x);UNDO=null;clearTimeout(UT);$('undo').classList.remove('open');save();render()}
+let CHC='';
+function chCard(){const m0=first(A),m1=add(first(add(m0,32)),-1),t=today(),L=S.ch||[],c=L.find(x=>x.m===m0),outs=S.cats.filter(k=>k.t==='out');
+  const won=L.filter(x=>x.m<first(t)&&x.ok).length,past=L.filter(x=>x.m<first(t)).length;
+  const badge=past?`<small class="chb">🏅 ${won} از ${past} چالش موفق</small>`:'';
+  if(!c){if(m1<t)return'';if(!CHC||!outs.some(k=>k.id===CHC))CHC=(outs[0]||{}).id;
+    return `<div class="card chc"><div class="chh"><b>🏁 چالش ${MN[jp(m0)[1]-1]}</b>${badge}</div><div style="font-size:12.5px;color:var(--mute);margin:6px 0 10px">یه دسته انتخاب کن و برای این ماه سقف بذار.</div><div class="chips">${outs.map(k=>`<button class="chip${k.id===CHC?' on':''}" data-act="chc" data-v="${k.id}">${k.e} ${esc(k.n)}</button>`).join('')}</div><button class="btn" data-act="chnew" style="margin-top:10px">شروع چالش</button></div>`}
+  const k=cat(c.c),sp=S.tx.reduce((a,x)=>a+(x.t==='out'&&x.c===c.c&&x.d>=m0&&x.d<=m1?x.a:0),0),p=Math.min(100,sp/c.lim*100),over=sp>c.lim,done=m1<t,left=done?0:Math.round((D(m1)-D(t))/864e5)+1;
+  if(done&&c.ok!==!over){c.ok=!over;save()}
+  const st=over?`<span class="neg">❌ ${f(sp-c.lim)} از سقف رد شدی</span>`:done?'<span class="pos">🏅 چالش رو بردی!</span>':`<span>${f(c.lim-sp)} ${S.u} جا داری · ${left} روز مونده${left?' · روزی '+f((c.lim-sp)/left):''}</span>`;
+  return `<div class="card chc${over?' ov':''}" style="--c:${k.c}"><div class="chh"><b>🏁 چالش ${MN[jp(m0)[1]-1]}: ${k.e} ${esc(k.n)} زیر ${f(c.lim)}</b>${badge}</div><div class="chv"><b class="${over?'neg':''}">${f(sp)}</b><small>از ${f(c.lim)} ${S.u}</small></div><div class="bar"><u style="width:${p}%;background:${over?'var(--neg)':'var(--c)'}"></u></div><div class="chs">${st}</div>${done?'':`<button class="lnk" data-act="chdel" data-v="${m0}">لغو چالش</button>`}</div>`}
+function chNew(){const m0=first(A),k=cat(CHC);if(!CHC)return;askNum('سقف '+k.n+' در '+MN[jp(m0)[1]-1]+' ('+S.u+')',S.bud[CHC]||'',n=>{if(!n)return;S.ch=(S.ch||[]).filter(x=>x.m!==m0);S.ch.push({m:m0,c:CHC,lim:n});save();render()})}
 function vBud(){
   const a=first(A),r=[a,add(first(add(a,32)),-1)],sp={},ea={};inR(r).forEach(x=>x.t==='out'?sp[x.c]=(sp[x.c]||0)+x.a:ea[x.c]=(ea[x.c]||0)+x.a);
   const outs=S.cats.filter(c=>c.t==='out'),ins=S.cats.filter(c=>c.t==='in'),sum=(L,o)=>L.reduce((s,c)=>s+(o[c.id]||0),0),G=S.goal||{};
@@ -609,7 +634,7 @@ function vBud(){
   const tint=(v,t,over,col)=>{if(!t)return'';const p=Math.min(1,v/t),o=over&&v>t;return `background:color-mix(in srgb,${o?'var(--neg)':col} ${Math.round(6+p*42)}%,var(--card));${o?'box-shadow:inset 0 0 0 1.5px var(--neg);':''}`};
   const big=(title,val,tot,col,act,over)=>`<button class="card" data-act="${act}" style="display:block;width:100%;text-align:right;${tint(val,tot,over,col)}"><div style="display:flex;justify-content:space-between"><b>${title}</b><small style="color:var(--mute)">${tot?f(tot)+' '+S.u:'برای تعیین بزن'}</small></div><div style="color:var(--mute);font-size:13px;margin-top:4px">${f(val)}${tot?' از '+f(tot):''}</div>${bar(val,tot,col,over)}</button>`;
   const rowx=(c,val,tot,act,over)=>`<button class="row" data-act="${act}" data-id="${c.id}" style="--c:${c.c};display:block;${tint(val,tot,over,'var(--c)')}"><div style="display:flex;align-items:center;gap:12px"><i>${CIC(c.e)}</i><span><b>${esc(c.n)}</b><small>${f(val)} / ${tot?f(tot):'بدون '+(over?'بودجه':'هدف')}</small></span><em class="${tot?(over?(val>tot?'neg':''):(val>=tot?'pos':'')):''}">${tot?f(over?tot-val:val-tot):''}</em></div>${tot?`<div class="bar"><u style="width:${Math.min(100,val/tot*100)}%;${over&&val>tot?'background:var(--neg)':''}"></u></div>`:''}</button>`;
-return `<div class="card" style="display:flex;justify-content:space-between;align-items:center"><button class="ib" data-act="bm" data-v="-1" aria-label="ماه قبل">›</button><b>${MN[m-1]} ${y}</b><button class="ib" data-act="bm" data-v="1" aria-label="ماه بعد">‹</button></div>`+
+return `<div class="card" style="display:flex;justify-content:space-between;align-items:center"><button class="ib" data-act="bm" data-v="-1" aria-label="ماه قبل">›</button><b>${MN[m-1]} ${y}</b><button class="ib" data-act="bm" data-v="1" aria-label="ماه بعد">‹</button></div>`+chCard()+
   big('💸 بودجه‌ی کل ماه',ts,mb,'var(--y)','mb',true)+
   '<div class="lbl">بودجه‌ی هر هزینه</div>'+outs.map(c=>rowx(c,sp[c.id]||0,S.bud[c.id]||0,'bud',true)).join('')+
   big('🎯 هدف کل درآمد ماه',te,mg,'var(--pos)','mg',false)+
@@ -629,7 +654,7 @@ function vSet(){
   <div class="sgt">بکاپ</div><div class="sg">${(()=>{const lb=localStorage.getItem('bd-lastbk'),old=!lb||(D(today())-D(lb))/864e5>7;return row('icl','cl','#3b82f6','ارسال بکاپ به Files / iCloud',(lb?'آخرین بکاپ: '+jd(lb):'هنوز بکاپ نگرفتی')+(old?' · ⏰ وقت بکاپ جدیده':''),ch)})()}${row('ex','⬇','#9ccc65','ذخیره‌ی بکاپ','خروجی فایل JSON',ch)}${row('im','⬆','#4dd0e1','بازیابی از فایل','جایگزینی با فایل بکاپ',ch)}</div>
   <div class="sgt">ورود و خروج اطلاعات</div><div class="sg">${row('csv','📊','#ffd21f','خروجی اکسل (CSV)','همه‌ی تراکنش‌ها با تاریخ شمسی',ch)}${row('imcsv','📊','#2fe6d3','وارد کردن از اکسل (CSV)','تاریخ، نوع، دسته، حساب، مبلغ، توضیح',ch)}${row('impc','📥','#ff9f43','وارد کردن بکاپ CANdo','اطلاعات اپ مالی قبلی را اضافه کن',ch)}</div>
   <div class="sgt">منطقه‌ی خطر</div><div class="sg">${row('wipe','🗑','#ff5c7a','پاک کردن همه‌ی اطلاعات','تراکنش‌ها، حساب‌ها، دسته‌ها و بودجه‌ها','','dng')}</div>
-  <div class="msg" id="msg" style="text-align:center"></div><div class="empty" style="font-size:12px;padding:10px">اطلاعات فقط روی همین دستگاه ذخیره می‌شود.<br>نسخه‌ی 1.9.1</div>`;
+  <div class="msg" id="msg" style="text-align:center"></div><div class="empty" style="font-size:12px;padding:10px">اطلاعات فقط روی همین دستگاه ذخیره می‌شود.<br>نسخه‌ی 1.10</div>`;
 }
 let _pv='home';
 function render(){
@@ -679,7 +704,7 @@ $('wipeCancel').onclick=()=>$('wipeBg').classList.remove('open');
 $('wipeBg').onclick=e=>{if(e.target===$('wipeBg'))$('wipeBg').classList.remove('open')};
 $('wipeNext').onclick=()=>{const keys=[...$('wipeOpts').querySelectorAll('[data-wipe]:checked')].map(x=>x.dataset.wipe);if(!keys.length)return;const names=keys.map(k=>WIPE_ITEMS.find(x=>x.k===k).n),extra=keys.includes('cats')&&!keys.includes('bud')?' بودجه و هدف‌های درآمدی هم به‌دلیل وابستگی پاک می‌شوند.':'';$('wipeBg').classList.remove('open');askC('این موارد پاک شوند؟ '+names.join('، ')+'.'+extra+' این کار قابل بازگشت نیست.',()=>wipeApply(keys))};
 $('view').oninput=e=>{if(e.target.id==='q'){Q=e.target.value;$('txl').innerHTML=list()}};
-$('view').onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id,t=b.dataset.t,v=b.dataset.v;if(a==='swdel'){const x=S.tx.find(y=>y.id===id);if(x)askC('این تراکنش حذف شود؟',()=>{S.tx=S.tx.filter(y=>y!==x);save();render()});swClose();return}
+$('view').onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id,t=b.dataset.t,v=b.dataset.v;if(a==='swdel'){const x=S.tx.find(y=>y.id===id);if(x)delTx(x);swClose();return}
 if(a==='swcp'){const x=S.tx.find(y=>y.id===id);if(x){S.tx.push(Object.assign(JSON.parse(JSON.stringify(x)),{id:uid(),d:today()}));save();render()}return}
 if(a==='edtx'&&SWJ){SWJ=false;return}if(a==='edtx'&&document.querySelector('.swp.op')){swClose();return}
   if(a==='fold'){S.fold[t]=!S.fold[t];save();render()}
@@ -701,10 +726,13 @@ if(a==='edtx'&&SWJ){SWJ=false;return}if(a==='edtx'&&document.querySelector('.swp
   else if(a==='cols'){S.cols=+v;save();render()}
   else if(a==='mgr'){mRender();$('mbg').classList.add('open')}
   else if(a==='delcat')askC('این دسته حذف شود؟ تراکنش‌هایش می‌مانند.',()=>{S.cats=S.cats.filter(c=>c.id!==id);save();render()});
-else if(a==='edtx'){const x=S.tx.find(y=>y.id===id);if(!x)return;if(x.t==='tr')askC('این انتقال حذف شود؟',()=>{S.tx=S.tx.filter(y=>y!==x);save();render()});else openAdd(x.c,{a:x.a,n:x.n,d:x.d,ac:x.ac},x)}
+else if(a==='edtx'){const x=S.tx.find(y=>y.id===id);if(!x)return;if(x.t==='tr')delTx(x);else openAdd(x.c,{a:x.a,n:x.n,d:x.d,ac:x.ac},x)}
   else if(a==='facc'){FA=v;render()}
   else if(a==='ftag'){TG=TG===v?'':v;render()}
   else if(a==='trc'){TRC=v;render()}
+  else if(a==='chc'){CHC=v;render()}
+  else if(a==='chnew')chNew();
+  else if(a==='chdel')askC('چالش این ماه لغو شود؟',()=>{S.ch=(S.ch||[]).filter(x=>x.m!==v);save();render()});
   else if(a==='hbc'){HBC=v;render()}
   else if(a==='nsd'){A=v;S.mode='d';save();view='home';render();scrollTo(0,0)}
   else if(a==='siri')siriOpen();
@@ -826,7 +854,7 @@ $('arc').onclick=()=>{RECON=!RECON;$('arc').classList.toggle('on',RECON)};
 $('as').onclick=()=>{const a=num($('aa').value);if(!a){$('ah').textContent='مبلغ را وارد کن';return}const cid=$('acat').value,c=cat(cid),d=j2i(+$('ady').value,+$('adm').value,+$('add2').value),o={d,a,c:cid,ac:$('aac').value,n:$('an').value.trim(),t:c.t,img:ADI||null,g:ATG||''};
   if(EDT)Object.assign(EDT,o);else{o.id=Date.now().toString(36)+Math.random().toString(36).slice(2,5);S.tx.push(o);if(RECON){S.rec=S.rec||[];S.rec.push({id:o.id,t:o.t,c:cid,a,ac:o.ac,n:o.n,day:jp(d)[2],last:first(d)})}}
   save();$('abg').classList.remove('open');render();if(o.t==='out')budAlert(cid,d)};
-$('adl').onclick=()=>askC('این تراکنش حذف شود؟',()=>{S.tx=S.tx.filter(x=>x!==EDT);save();$('abg').classList.remove('open');render()});
+$('adl').onclick=()=>delTx(EDT,()=>$('abg').classList.remove('open'));
 $('ax').onclick=()=>$('abg').classList.remove('open');
 
 // ---- quick log
@@ -1072,7 +1100,7 @@ V.addEventListener('touchend',end);V.addEventListener('touchcancel',end);
 })();
 $('swx').onclick=()=>$('swg').classList.remove('open');$('swg').onclick=e=>{if(e.target===$('swg'))$('swg').classList.remove('open')};
 $('swc').onclick=()=>{const x=S.tx.find(y=>y.id===SWID);$('swg').classList.remove('open');if(x){S.tx.push(Object.assign(JSON.parse(JSON.stringify(x)),{id:uid(),d:today()}));save();render()}};
-$('swd').onclick=()=>{const x=S.tx.find(y=>y.id===SWID);$('swg').classList.remove('open');if(x){S.tx=S.tx.filter(y=>y!==x);save();render()}};
+$('swd').onclick=()=>{const x=S.tx.find(y=>y.id===SWID);$('swg').classList.remove('open');if(x)delTx(x)};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const dbtL=()=>S.dbt=S.dbt||[];
 const dDiff=d=>Math.round((D(d)-D(today()))/864e5);
