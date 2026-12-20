@@ -394,8 +394,6 @@ html.l .hero .hn,html.l .hero .hi{box-shadow:0 1px 2px rgba(30,20,60,.05),0 10px
 .tile[style*="--bp:"]:not(.sm){padding-inline:16px}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top);background:var(--bg);z-index:50;pointer-events:none}
 /* v1.9 cards */
-.fxv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.fxv>div{background:var(--c2);border-radius:16px;padding:10px 12px}.fxv small,.nss small,.hbv small{display:block;color:var(--mute);font-size:11.5px;line-height:1.7}.fxv b{font-size:20px;font-weight:800}
-.fxrs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.fxr{background:none;border:1px dashed var(--line);border-radius:14px;padding:8px 10px;text-align:start;color:var(--txt);display:flex;flex-direction:column;gap:2px}.fxr small{color:var(--mute);font-size:11.5px}.fxr b{font-size:14.5px;font-weight:800}.fxr em{font-style:normal;font-size:11px;color:var(--mute);margin-inline-start:4px}
 .nss{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 12px;text-align:center}.nss>div{background:var(--c2);border-radius:14px;padding:8px 4px}.nss b{font-size:20px;font-weight:800;display:block;line-height:1.4}
 .nsw,.nsg{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.nsw span{text-align:center;font-size:11px;color:var(--mute);padding-bottom:4px}
 .nsd{aspect-ratio:1;border:0;border-radius:10px;font-size:12px;font-weight:700;color:var(--txt);background:color-mix(in srgb,var(--neg) calc(var(--o,0)*100%),var(--c2));padding:0}
@@ -631,7 +629,7 @@ function vSet(){
   <div class="sgt">بکاپ</div><div class="sg">${(()=>{const lb=localStorage.getItem('bd-lastbk'),old=!lb||(D(today())-D(lb))/864e5>7;return row('icl','cl','#3b82f6','ارسال بکاپ به Files / iCloud',(lb?'آخرین بکاپ: '+jd(lb):'هنوز بکاپ نگرفتی')+(old?' · ⏰ وقت بکاپ جدیده':''),ch)})()}${row('ex','⬇','#9ccc65','ذخیره‌ی بکاپ','خروجی فایل JSON',ch)}${row('im','⬆','#4dd0e1','بازیابی از فایل','جایگزینی با فایل بکاپ',ch)}</div>
   <div class="sgt">ورود و خروج اطلاعات</div><div class="sg">${row('csv','📊','#ffd21f','خروجی اکسل (CSV)','همه‌ی تراکنش‌ها با تاریخ شمسی',ch)}${row('imcsv','📊','#2fe6d3','وارد کردن از اکسل (CSV)','تاریخ، نوع، دسته، حساب، مبلغ، توضیح',ch)}${row('impc','📥','#ff9f43','وارد کردن بکاپ CANdo','اطلاعات اپ مالی قبلی را اضافه کن',ch)}</div>
   <div class="sgt">منطقه‌ی خطر</div><div class="sg">${row('wipe','🗑','#ff5c7a','پاک کردن همه‌ی اطلاعات','تراکنش‌ها، حساب‌ها، دسته‌ها و بودجه‌ها','','dng')}</div>
-  <div class="msg" id="msg" style="text-align:center"></div><div class="empty" style="font-size:12px;padding:10px">اطلاعات فقط روی همین دستگاه ذخیره می‌شود.<br>نسخه‌ی 1.9</div>`;
+  <div class="msg" id="msg" style="text-align:center"></div><div class="empty" style="font-size:12px;padding:10px">اطلاعات فقط روی همین دستگاه ذخیره می‌شود.<br>نسخه‌ی 1.9.1</div>`;
 }
 let _pv='home';
 function render(){
@@ -708,8 +706,6 @@ else if(a==='edtx'){const x=S.tx.find(y=>y.id===id);if(!x)return;if(x.t==='tr')a
   else if(a==='ftag'){TG=TG===v?'':v;render()}
   else if(a==='trc'){TRC=v;render()}
   else if(a==='hbc'){HBC=v;render()}
-  else if(a==='fxu')fxSet('usd');
-  else if(a==='fxg')fxSet('gold');
   else if(a==='nsd'){A=v;S.mode='d';save();view='home';render();scrollTo(0,0)}
   else if(a==='siri')siriOpen();
   else if(a==='smsg')smsOpen();
@@ -940,13 +936,6 @@ function allowCard(){const t=today(),m0=first(t),m1=first(add(m0,32)),days=Math.
 // ---- reports
 
 // ---- v1.9: value in USD/gold, no-spend calendar, habit cost
-function fxCard(){const fx=S.fx||{},bal=accBalances(),tot=Object.values(bal).reduce((a,b)=>a+b,0),sv=(S.sg||[]).reduce((a,g)=>a+(g.saved||0),0),w=tot;
-  const v=(r,dg)=>r?(w/r).toLocaleString('en-US',{maximumFractionDigits:dg}):'—';
-  const h=(S.fxh||[]).filter(x=>x.d<(fx.at||'')).slice(-1)[0];let inf='';
-  if(h&&fx.usd&&h.usd){const ch=Math.round((1-h.usd/fx.usd)*100);inf=`<div style="font-size:12.5px;color:var(--mute);margin-top:8px;line-height:1.9">از ${jd(h.d)} تا الان، ارزش هر ${S.u} در برابر دلار <b class="${ch>0?'neg':'pos'}">${Math.abs(ch)}٪ ${ch>0?'کم':'زیاد'}</b> شده.</div>`}
-  const rb=(act,l,val,u)=>`<button class="fxr" data-act="${act}"><small>${l}</small><b>${val?f(val)+' <em>'+u+'</em>':'وارد کن ›'}</b></button>`;
-  return `<div class="card fxc"><b>💵 ارزش واقعی پولت</b><div class="fxv"><div><small>موجودی به دلار</small><b>${v(fx.usd,0)}${fx.usd?' $':''}</b></div><div><small>به گرم طلای ۱۸</small><b>${v(fx.gold,1)}${fx.gold?' گرم':''}</b></div></div>${sv&&fx.usd?`<div style="font-size:12.5px;color:var(--mute);margin-top:6px">پس‌اندازهای هدف: <b>${(sv/fx.usd).toLocaleString('en-US',{maximumFractionDigits:0})} $</b></div>`:''}${inf}<div class="fxrs">${rb('fxu','نرخ دلار',fx.usd,S.u)}${rb('fxg','هر گرم طلا',fx.gold,S.u)}</div><div style="font-size:11.5px;color:var(--mute);margin-top:6px">${fx.at?'آخرین به‌روزرسانی نرخ: '+jd(fx.at)+' · ':''}نرخ‌ها رو خودت وارد کن تا آفلاین هم کار کنه.</div></div>`}
-function fxSet(k){const fx=S.fx||{};askNum(k==='usd'?'نرخ دلار ('+S.u+')':'قیمت هر گرم طلای ۱۸ ('+S.u+')',fx[k]||'',n=>{if(!n)return;const t=today();S.fx=Object.assign({},fx,{[k]:n,at:t});S.fxh=(S.fxh||[]).filter(x=>x.d!==t);S.fxh.push({d:t,usd:S.fx.usd||0,gold:S.fx.gold||0});S.fxh=S.fxh.slice(-60);save();render()})}
 function nsCard(){const m0=first(A),t=today(),day={};S.tx.forEach(x=>{if(x.t==='out')day[x.d]=(day[x.d]||0)+x.a});
   const ds=[];for(let d=m0;first(d)===m0;d=add(d,1))ds.push(d);const mx=Math.max(1,...ds.map(d=>day[d]||0));
   let zero=0,cur=0,best=0,run=0;ds.forEach(d=>{if(d>t)return;if(!day[d]){zero++;run++;best=Math.max(best,run)}else run=0});
@@ -959,8 +948,7 @@ function hbCard(){const outs=S.cats.filter(c=>c.t==='out');if(!outs.length)retur
   const c=cat(HBC),fx=S.tx.filter(x=>x.t==='out'&&x.c===HBC).map(x=>x.d).sort()[0],days=fx?Math.max(30,Math.min(90,Math.round((D(t)-D(fx>s0?fx:s0))/864e5)+1)):90,pd=(tot[HBC]||0)/days,py=pd*365;
   const g=(S.sg||[]).filter(x=>x.target>x.saved).sort((a,b)=>(a.target-a.saved)-(b.target-b.saved))[0],half=py/2;
   const gl=g&&half?`<div class="hbg">🎯 با همین نصف، هدف «${esc(g.n)}» رو ${(g.target-g.saved)<=half?'کمتر از یه سال':'حدود '+Math.ceil((g.target-g.saved)/(half/12))+' ماه'} دیگه می‌رسی.</div>`:'';
-  return `<div class="lbl">هزینه‌ی عادت‌ها</div><div class="card hbc" style="--c:${c.c}"><div class="chips">${outs.map(k=>`<button class="chip${k.id===HBC?' on':''}" data-act="hbc" data-v="${k.id}">${k.e} ${esc(k.n)}</button>`).join('')}</div>${py?`<div class="hbv"><div><small>روزی</small><b>${f(pd)}</b></div><div><small>ماهی</small><b>${f(pd*30)}</b></div><div class="big"><small>سالی</small><b class="neg">${f(py)}</b></div></div><div class="hbh">اگه ${esc(c.n)} رو نصف کنی، سالی <b class="pos">${f(half)} ${S.u}</b> پس‌انداز می‌کنی${fx_(half)}.</div>${gl}<small class="hbn">بر اساس میانگین ${days} روز اخیر</small>`:`<div class="empty" style="font-size:12.5px">توی ۹۰ روز اخیر برای ${esc(c.n)} خرجی ثبت نشده.</div>`}</div>`}
-const fx_=v=>{const r=(S.fx||{}).usd;return r?' (حدود '+(v/r).toLocaleString('en-US',{maximumFractionDigits:0})+' دلار)':''};
+  return `<div class="lbl">هزینه‌ی عادت‌ها</div><div class="card hbc" style="--c:${c.c}"><div class="chips">${outs.map(k=>`<button class="chip${k.id===HBC?' on':''}" data-act="hbc" data-v="${k.id}">${k.e} ${esc(k.n)}</button>`).join('')}</div>${py?`<div class="hbv"><div><small>روزی</small><b>${f(pd)}</b></div><div><small>ماهی</small><b>${f(pd*30)}</b></div><div class="big"><small>سالی</small><b class="neg">${f(py)}</b></div></div><div class="hbh">اگه ${esc(c.n)} رو نصف کنی، سالی <b class="pos">${f(half)} ${S.u}</b> پس‌انداز می‌کنی.</div>${gl}<small class="hbn">بر اساس میانگین ${days} روز اخیر</small>`:`<div class="empty" style="font-size:12.5px">توی ۹۰ روز اخیر برای ${esc(c.n)} خرجی ثبت نشده.</div>`}</div>`}
 function vRep(){
   const r=rng(),T=inR(r),by={};let O=0;T.forEach(x=>{if(x.t==='out'){by[x.c]=(by[x.c]||0)+x.a;O+=x.a}});
   const ent=Object.entries(by).sort((a,b)=>b[1]-a[1]),R=40,CC=2*Math.PI*R;let cum=0;
@@ -971,7 +959,7 @@ function vRep(){
   for(let i=0;i<12;i++){const nf=first(add(f0,32));let o=0;S.tx.forEach(x=>{if(x.t==='tr'||x.d<f0||x.d>=nf)return;if(x.t==='in')Y.i+=x.a;else{Y.o+=x.a;o+=x.a;yc[x.c]=(yc[x.c]||0)+x.a}});if(o>mm){mm=o;mx=f0}f0=nf}
   const tc=Object.entries(yc).sort((a,b)=>b[1]-a[1])[0],rw=(t,v,c)=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px"><span>${t}</span><b${c?` class="${c}"`:''}>${v}</b></div>`;
   const yr=(Y.i||Y.o)?rw('کل درآمد',f(Y.i),'pos')+rw('کل هزینه',f(Y.o),'neg')+rw('پس‌انداز',(Y.i<Y.o?'-':'')+f(Math.abs(Y.i-Y.o)))+(Y.i?rw('نرخ پس‌انداز',Math.round((Y.i-Y.o)/Y.i*100)+'%'):'')+rw('میانگین هزینه‌ی ماهانه',f(Y.o/12))+(mx?rw('پرخرج‌ترین ماه',MN[jp(mx)[1]-1]+' · '+f(mm)):'')+(tc?rw('پرخرج‌ترین دسته',cat(tc[0]).e+' '+esc(cat(tc[0]).n)):''):'<div class="empty">برای این سال داده‌ای نیست</div>';
-  return `<button class="btn s" data-act="rimg" style="width:100%;margin-bottom:10px">📤 تصویر گزارش ${MN[jp(A)[1]-1]} (ذخیره یا ارسال)</button>`+fcCard()+fxCard()+nsCard()+`<div class="card"><b>سهم هر دسته از هزینه</b> <small style="color:var(--mute)">· ${label()}</small><div style="margin-top:12px">${donut}</div></div><div class="lbl">مقایسه‌ی ${MN[jp(A)[1]-1]} با ماه قبل</div>${cmp}<div class="lbl">خلاصه‌ی سال ${jp(A)[0]}</div><div class="card">${yr}</div>`+trendCard()+hbCard()+tagCard()}
+  return `<button class="btn s" data-act="rimg" style="width:100%;margin-bottom:10px">📤 تصویر گزارش ${MN[jp(A)[1]-1]} (ذخیره یا ارسال)</button>`+fcCard()+nsCard()+`<div class="card"><b>سهم هر دسته از هزینه</b> <small style="color:var(--mute)">· ${label()}</small><div style="margin-top:12px">${donut}</div></div><div class="lbl">مقایسه‌ی ${MN[jp(A)[1]-1]} با ماه قبل</div>${cmp}<div class="lbl">خلاصه‌ی سال ${jp(A)[0]}</div><div class="card">${yr}</div>`+trendCard()+hbCard()+tagCard()}
 let TRC='';
 function trendCard(){const outs=S.cats.filter(c=>c.t==='out');if(!outs.length)return'';const ms=[];let m=first(A);for(let i=0;i<6;i++){ms.unshift(m);m=first(add(m,-1))}
   const tot={};S.tx.forEach(x=>{if(x.t==='out'&&x.d>=ms[0])tot[x.c]=(tot[x.c]||0)+x.a});
