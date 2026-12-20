@@ -358,30 +358,33 @@ svg.chv{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;st
   #view>.row[data-act=bud],#view>.row[data-act=goal]{grid-column:span 4}
 }
 
-/* glass tiles v1.7 */
-.tile:not(.add){position:relative;isolation:isolate;background:linear-gradient(155deg,color-mix(in srgb,var(--c) 26%,transparent),color-mix(in srgb,var(--c) 7%,transparent) 60%,color-mix(in srgb,var(--card) 35%,transparent));-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border:1px solid color-mix(in srgb,#fff 14%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 22%,transparent),inset 0 -1px 0 color-mix(in srgb,#000 18%,transparent),0 10px 26px -14px color-mix(in srgb,var(--c) 70%,transparent),0 6px 18px -12px rgba(0,0,0,.6);overflow:hidden}
-.tile:not(.add)::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;background:linear-gradient(180deg,color-mix(in srgb,#fff 13%,transparent),transparent 42%),radial-gradient(90% 60% at 85% 0,color-mix(in srgb,var(--c) 30%,transparent),transparent 70%)}
-.tile:not(.add) i{box-shadow:0 6px 16px -6px var(--c),inset 0 1px 0 rgba(255,255,255,.35)}
-html.l .tile:not(.add){background:linear-gradient(155deg,color-mix(in srgb,var(--c) 22%,rgba(255,255,255,.55)),rgba(255,255,255,.45));border-color:rgba(255,255,255,.75);box-shadow:inset 0 1px 0 #fff,0 10px 24px -14px color-mix(in srgb,var(--c) 60%,transparent),0 4px 14px -10px rgba(40,20,90,.25)}
-html.l .tile:not(.add)::before{background:linear-gradient(180deg,rgba(255,255,255,.5),transparent 45%)}
-.spair{background:color-mix(in srgb,#fff 10%,transparent)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+/* cards v1.8: clean solid cards */
+.tile:not(.add){position:relative;isolation:isolate;overflow:hidden;border-radius:22px;background:var(--card);border:1px solid var(--bd,color-mix(in srgb,var(--c) 22%,var(--line)));box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 5%,transparent),0 10px 22px -18px rgba(0,0,0,.8)}
+.tile:not(.add)::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 75% at 50% -10%,color-mix(in srgb,var(--c) 22%,transparent),transparent 72%)}
+.tile:not(.add) i{border-radius:32%;background:color-mix(in srgb,var(--c) 20%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 38%,transparent);color:var(--c)}
+.tile:not(.add) small{color:var(--txt);opacity:.92}
+.tile:not(.add) b{font-weight:800;letter-spacing:-.2px}
+.tile[style*="--bp:"]{padding-bottom:16px}
+.tile[style*="--bp:"]::after{content:"";position:absolute;inset-inline:14px;bottom:8px;height:4px;border-radius:4px;background:linear-gradient(to left,var(--pc,var(--c)) var(--bp),color-mix(in srgb,var(--txt) 12%,transparent) var(--bp))}
+.tile[style*="--pc:var(--neg)"] b{color:var(--neg)}
+html.l .tile:not(.add){box-shadow:0 1px 2px rgba(30,20,60,.05),0 10px 22px -18px rgba(40,20,90,.35);border-color:var(--bd,color-mix(in srgb,var(--c) 20%,var(--line)))}
+html.l .tile:not(.add)::before{background:radial-gradient(120% 75% at 50% -10%,color-mix(in srgb,var(--c) 16%,transparent),transparent 72%)}
+.spair{background:var(--line)!important;box-shadow:none!important}
 .spair .tile.sm{border:0!important}
-@media (hover:hover){.tile:not(.add){transition:transform .15s,box-shadow .2s}.tile:not(.add):hover{transform:translateY(-2px)}}
+.spair .tile.sm::after{display:none}
+@media (hover:hover){.tile:not(.add){transition:transform .15s,border-color .2s}.tile:not(.add):hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--c) 45%,var(--line))}}
 
-/* glass summary cards v1.7.1 */
-.hero .hn,.hero .hi{position:relative;isolation:isolate;overflow:hidden;-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border:1px solid color-mix(in srgb,#fff 13%,transparent)!important;--gs:inset 0 1px 0 color-mix(in srgb,#fff 20%,transparent),0 12px 28px -18px rgba(0,0,0,.7);box-shadow:var(--gs)}
-.hero .hn{background:linear-gradient(135deg,color-mix(in srgb,var(--y) 30%,transparent),color-mix(in srgb,var(--t) 18%,transparent) 70%,color-mix(in srgb,var(--card) 40%,transparent))}
-.hero .hi{background:linear-gradient(155deg,color-mix(in srgb,var(--c2) 55%,transparent),color-mix(in srgb,var(--card) 35%,transparent))}
-.hero .hi.in{background:linear-gradient(155deg,color-mix(in srgb,var(--pos) 16%,transparent),color-mix(in srgb,var(--card) 40%,transparent))}
-.hero .hi.out{background:linear-gradient(155deg,color-mix(in srgb,var(--neg) 16%,transparent),color-mix(in srgb,var(--card) 40%,transparent))}
-.hero .hn::before,.hero .hi::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,color-mix(in srgb,#fff 11%,transparent),transparent 45%)}
-.hero button.on{box-shadow:var(--gs),inset 0 0 0 2px var(--y)}
-@media (hover:hover){.hero button:not(.on):hover{box-shadow:var(--gs),inset 0 0 0 1px color-mix(in srgb,#fff 22%,transparent)}}
-html.l .hero .hn,html.l .hero .hi{border-color:rgba(255,255,255,.8)!important;--gs:inset 0 1px 0 #fff,0 10px 24px -16px rgba(40,20,90,.3)}
-html.l .hero .hi{background:linear-gradient(155deg,rgba(255,255,255,.7),rgba(255,255,255,.45))}
-html.l .hero .hi.in{background:linear-gradient(155deg,color-mix(in srgb,var(--pos) 14%,rgba(255,255,255,.6)),rgba(255,255,255,.45))}
-html.l .hero .hi.out{background:linear-gradient(155deg,color-mix(in srgb,var(--neg) 12%,rgba(255,255,255,.6)),rgba(255,255,255,.45))}
-html.l .hero .hn{background:linear-gradient(135deg,color-mix(in srgb,var(--y) 22%,rgba(255,255,255,.55)),color-mix(in srgb,var(--t) 14%,rgba(255,255,255,.5)))}
+/* summary cards v1.8 */
+.hero .hn,.hero .hi{position:relative;isolation:isolate;overflow:hidden;border:1px solid var(--line);box-shadow:0 10px 24px -20px rgba(0,0,0,.8)}
+.hero .hn{background:linear-gradient(135deg,color-mix(in srgb,var(--y) 20%,var(--card)),color-mix(in srgb,var(--p,var(--t)) 12%,var(--card)) 55%,var(--card));border-color:color-mix(in srgb,var(--y) 22%,var(--line))}
+.hero .hn::after{content:"";position:absolute;width:180px;height:180px;left:-50px;top:-70px;border-radius:50%;z-index:-1;background:radial-gradient(circle,color-mix(in srgb,var(--y) 22%,transparent),transparent 70%)}
+.hero .hi{background:var(--card)}
+.hero .hi.in{border-color:color-mix(in srgb,var(--pos) 22%,var(--line))}
+.hero .hi.out{border-color:color-mix(in srgb,var(--neg) 22%,var(--line))}
+.hero .hi i{border-radius:32%}
+.hero button.on{box-shadow:inset 0 0 0 2px var(--y)}
+@media (hover:hover){.hero button:not(.on):hover{border-color:color-mix(in srgb,var(--txt) 22%,var(--line))}}
+html.l .hero .hn,html.l .hero .hi{box-shadow:0 1px 2px rgba(30,20,60,.05),0 10px 22px -18px rgba(40,20,90,.3)}
 </style>
 </head>
 <body>
@@ -539,7 +542,7 @@ function todayWidget(){
 function vHome(){
   const T=inR(rng()),by={};let I=0,O=0;T.forEach(x=>{by[x.c]=(by[x.c]||0)+x.a;x.t==='in'?I+=x.a:O+=x.a});
   const P=S.mode==='y'?{r:rng(),k:12}:(()=>{const a=first(A);return{r:[a,add(first(add(a,32)),-1)],k:1}})(),mp={};inR(P.r).forEach(x=>{mp[x.c]=(mp[x.c]||0)+x.a});
-  const fill=c=>{const tot=((c.t==='out'?S.bud[c.id]:(S.goal||{})[c.id])||0)*P.k;if(!tot)return'';const v=mp[c.id]||0,p=Math.min(100,v/tot*100),o=c.t==='out'&&v>tot;return `;background:linear-gradient(to top,color-mix(in srgb,${o?'var(--neg)':'var(--c)'} 46%,var(--card)) ${p}%,color-mix(in srgb,var(--c) 14%,var(--card)) ${p}%)${o?';box-shadow:inset 0 0 0 1.5px var(--neg)':''}`};
+  const fill=c=>{const tot=((c.t==='out'?S.bud[c.id]:(S.goal||{})[c.id])||0)*P.k;if(!tot)return'';const v=mp[c.id]||0,p=Math.min(100,v/tot*100),o=c.t==='out'&&v>tot;return `;--bp:${p.toFixed(1)}%${o?';--pc:var(--neg);--bd:var(--neg)':''}`};
   const tile=c=>`<button class="tile${c.z==='s'?' sm':c.z==='l'?' lg':''}" style="--c:${c.c}${fill(c)}" data-act="add" data-id="${c.id}"><small>${esc(c.n)}</small><i>${CIC(c.e)}</i><b>${f(by[c.id]||0)}</b></button>`;
   const grp=a=>{let o='';for(let i=0;i<a.length;i++){if(a[i].z==='s'&&a[i+1]&&a[i+1].z==='s'){o+=`<div class="spair">${tile(a[i])}${tile(a[i+1])}</div>`;i++}else o+=tile(a[i])}return o};
   const sec=(t,tot)=>`<button class="sh" data-act="fold" data-t="${t}"><b>${t==='out'?'هزینه':'درآمد'} <em class="${t==='out'?'neg':'pos'}">${f(tot)} ${S.u}</em></b><i class="${S.fold[t]?'fd':''}"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></i></button>`+(S.fold[t]?'':`<div class="grid" style="--cols:${S.cols||3}">${grp(S.cats.filter(c=>c.t===t))}</div>`);
@@ -610,7 +613,7 @@ function vSet(){
   <div class="sgt">بکاپ</div><div class="sg">${(()=>{const lb=localStorage.getItem('bd-lastbk'),old=!lb||(D(today())-D(lb))/864e5>7;return row('icl','cl','#3b82f6','ارسال بکاپ به Files / iCloud',(lb?'آخرین بکاپ: '+jd(lb):'هنوز بکاپ نگرفتی')+(old?' · ⏰ وقت بکاپ جدیده':''),ch)})()}${row('ex','⬇','#9ccc65','ذخیره‌ی بکاپ','خروجی فایل JSON',ch)}${row('im','⬆','#4dd0e1','بازیابی از فایل','جایگزینی با فایل بکاپ',ch)}</div>
   <div class="sgt">ورود و خروج اطلاعات</div><div class="sg">${row('csv','📊','#ffd21f','خروجی اکسل (CSV)','همه‌ی تراکنش‌ها با تاریخ شمسی',ch)}${row('imcsv','📊','#2fe6d3','وارد کردن از اکسل (CSV)','تاریخ، نوع، دسته، حساب، مبلغ، توضیح',ch)}${row('impc','📥','#ff9f43','وارد کردن بکاپ CANdo','اطلاعات اپ مالی قبلی را اضافه کن',ch)}</div>
   <div class="sgt">منطقه‌ی خطر</div><div class="sg">${row('wipe','🗑','#ff5c7a','پاک کردن همه‌ی اطلاعات','تراکنش‌ها، حساب‌ها، دسته‌ها و بودجه‌ها','','dng')}</div>
-  <div class="msg" id="msg" style="text-align:center"></div><div class="empty" style="font-size:12px;padding:10px">اطلاعات فقط روی همین دستگاه ذخیره می‌شود.<br>نسخه‌ی 1.7.1</div>`;
+  <div class="msg" id="msg" style="text-align:center"></div><div class="empty" style="font-size:12px;padding:10px">اطلاعات فقط روی همین دستگاه ذخیره می‌شود.<br>نسخه‌ی 1.8</div>`;
 }
 let _pv='home';
 function render(){
