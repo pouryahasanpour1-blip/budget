@@ -410,6 +410,14 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .chv{display:flex;align-items:baseline;gap:6px;margin:10px 0 2px}.chv b{font-size:22px;font-weight:800}.chv small{color:var(--mute);font-size:12.5px}
 .chs{font-size:12.5px;margin-top:8px;color:var(--mute)}.chc .lnk{background:none;border:0;color:var(--mute);font-size:12px;padding:8px 0 0;text-decoration:underline}
 .chc.ov{border-color:color-mix(in srgb,var(--neg) 40%,var(--line))}
+/* v1.11 */
+.wkh,.blh{display:flex;justify-content:space-between;align-items:center}.wkv{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:8px 0 6px}.wkv b{font-size:22px;font-weight:800}.wkv small{color:var(--mute);font-size:12.5px}
+.wkr{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;padding:6px 0;border-top:1px solid var(--line)}.wkr span{color:var(--mute)}.wkc{margin-bottom:14px}
+.fqc{display:inline-flex;gap:6px;align-items:center;border-color:color-mix(in srgb,var(--c) 40%,transparent)!important}.fqc b{font-weight:800;color:var(--c)}
+.blc{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 14px;margin-bottom:10px}.blh b{font-size:15px}
+.blsh{background:var(--c2);border:0;border-radius:10px;padding:5px 10px;font-size:12px;color:var(--mute);margin-top:6px}.blsh span{color:var(--txt);font-weight:700;letter-spacing:.5px}.blsh em{font-style:normal;color:var(--y);margin-inline-start:6px}
+.blv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}.blv>div{background:var(--c2);border-radius:12px;padding:6px 8px}.blv small{display:block;color:var(--mute);font-size:11px;line-height:1.7}.blv b{font-size:14px;font-weight:800}
+.blbars{display:flex;align-items:flex-end;gap:6px;height:64px;margin-top:10px;padding-bottom:16px}.blbars i{flex:1;background:color-mix(in srgb,var(--y) 55%,transparent);border-radius:6px 6px 3px 3px;position:relative}.blbars i:last-child{background:var(--y)}.blbars u{position:absolute;bottom:-16px;left:0;right:0;text-align:center;font-size:10px;color:var(--mute);text-decoration:none}
 </style>
 </head>
 <body>
@@ -439,10 +447,12 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 </div></div>
 <div class="bg" id="qbg"><div class="sheet">
   <h2>✨ ثبت سریع</h2>
+  <div id="qfr" style="display:none;margin-bottom:12px"></div>
   <textarea id="qi" rows="2" placeholder="مثلاً: ناهار 150 هزار — یا متن پیامک بانک" autocomplete="off" style="width:100%;background:var(--card);border:0;border-radius:16px;padding:13px;outline:0;color:inherit;font:inherit;resize:none"></textarea><button class="chip" id="qpaste" type="button" style="margin-top:8px">📋 چسباندن پیامک از کلیپ‌بورد</button>
   <div class="hint" id="qm">مبلغ و یه کلمه‌ی دسته بنویس؛ مثل «دیروز تاکسی 80 هزار با کارت». متن پیامک بانک هم قبوله؛ مبلغ و تاریخ و نوع رو خودم پر می‌کنم.</div>
   <div class="two"><button class="btn" id="qs">ادامه</button><button class="btn s" id="qx">بستن</button></div>
 </div></div>
+<div class="bg" id="blg"><div class="sheet" style="max-height:92vh"><h2>🧾 قبض‌های من</h2><div id="blist"></div><button class="btn s" id="blx" style="margin-top:12px">بستن</button></div></div>
 <div class="bg" id="nbg"><div class="sheet"><h2 id="nt"></h2><input id="nt1" style="margin-bottom:8px" autocomplete="off"><input id="nv" inputmode="decimal" placeholder="0" autocomplete="off" style="font-size:28px;font-weight:800;text-align:center;color:var(--y);padding:16px"><div class="hint" id="nh"></div><div class="two"><button class="btn" id="ns">ذخیره</button><button class="btn s" id="nxc">بستن</button></div><button class="mb" id="nr" style="color:var(--neg);text-align:center">حذف مبلغ</button></div></div>
 <div class="bg" id="vbg"><div class="sheet" style="max-height:92vh"><h2>🎨 ظاهر</h2><div id="vbody"></div><button class="btn s" id="vx" style="margin-top:14px">بستن</button></div></div>
 <div class="bg" id="mbg"><div class="sheet" style="max-height:92vh"><h2>🗂 دسته‌ها</h2><div class="lbl" style="margin-top:4px">سبک آیکون‌ها</div><div class="istg" id="istg"><button data-ist="e">😀 عادی</button><button data-ist="l">✏️ خطی</button></div><div class="hint" style="margin:-4px 0 6px;font-size:12.5px">برای ویرایش روی هر دسته بزن. برای جابه‌جایی، انگشتت رو روی دسته نگه دار و بکشش.</div><div id="mlist"></div><button class="btn s" id="mx" style="margin-top:10px">بستن</button></div></div>
@@ -576,7 +586,7 @@ function vHome(){
   const net=I-O,hb=(v,cls,ic,l,val,c)=>`<button data-act="cm" data-v="${v}" class="hi ${cls}${cOpen&&CM===v?' on':''}"><i><svg viewBox="0 0 24 24">${ic}</svg></i><div><small>${l}</small><b class="${c} numf">${f(val)}</b></div></button>`;
   const car=`<div class="hero"><button data-act="cm" data-v="net" class="hn${cOpen&&CM==='net'?' on':''}"><small>مانده</small><b class="${net<0?'neg ':''}numf">${f(net)} <em>${S.u}</em></b></button><div class="hio">${hb('in','in','<path d="M7 7l10 10"/><path d="M17 8v9H8"/>','درآمد',I,'pos')}${hb('out','out','<path d="M7 17L17 7"/><path d="M8 7h9v9"/>','هزینه',O,'neg')}</div></div>`;
   const tw=todayWidget();
-  return car+(cOpen?chartCard():'')+sec('out',O)+sec('in',I);
+  return car+wkCard()+(cOpen?chartCard():'')+sec('out',O)+sec('in',I);
 }
 function vAcc(){
   const bal={};S.accs.forEach(a=>bal[a.id]=a.b||0);S.tx.forEach(x=>{if(x.t==='tr'){if(x.ac in bal)bal[x.ac]-=x.a;if(x.to in bal)bal[x.to]+=x.a}else if(x.ac in bal)bal[x.ac]+=x.t==='in'?x.a:-x.a});
@@ -615,7 +625,7 @@ const vTx=()=>chartBoth()+`<input class="srch" id="q" placeholder="جستجو د
 // ---- v1.10: undo delete + monthly challenge
 let UNDO=null,UT=0;
 function delTx(x,after){if(!x)return;const i=S.tx.indexOf(x);if(i<0)return;S.tx.splice(i,1);save();if(after)after();render();UNDO={x,i};clearTimeout(UT);const u=$('undo');u.querySelector('span').textContent=(x.t==='tr'?'انتقال':'تراکنش')+' '+f(x.a)+' حذف شد';u.classList.add('open');UT=setTimeout(()=>{u.classList.remove('open');UNDO=null},6000)}
-function undoDel(){if(!UNDO)return;S.tx.splice(Math.min(UNDO.i,S.tx.length),0,UNDO.x);UNDO=null;clearTimeout(UT);$('undo').classList.remove('open');save();render()}
+function undoDel(){if(!UNDO)return;if(UNDO.add){const j=S.tx.indexOf(UNDO.x);if(j>=0)S.tx.splice(j,1)}else S.tx.splice(Math.min(UNDO.i,S.tx.length),0,UNDO.x);UNDO=null;clearTimeout(UT);$('undo').classList.remove('open');save();render()}
 let CHC='';
 function chCard(){const m0=first(A),m1=add(first(add(m0,32)),-1),t=today(),L=S.ch||[],c=L.find(x=>x.m===m0),outs=S.cats.filter(k=>k.t==='out');
   const won=L.filter(x=>x.m<first(t)&&x.ok).length,past=L.filter(x=>x.m<first(t)).length;
@@ -627,6 +637,24 @@ function chCard(){const m0=first(A),m1=add(first(add(m0,32)),-1),t=today(),L=S.c
   const st=over?`<span class="neg">❌ ${f(sp-c.lim)} از سقف رد شدی</span>`:done?'<span class="pos">🏅 چالش رو بردی!</span>':`<span>${f(c.lim-sp)} ${S.u} جا داری · ${left} روز مونده${left?' · روزی '+f((c.lim-sp)/left):''}</span>`;
   return `<div class="card chc${over?' ov':''}" style="--c:${k.c}"><div class="chh"><b>🏁 چالش ${MN[jp(m0)[1]-1]}: ${k.e} ${esc(k.n)} زیر ${f(c.lim)}</b>${badge}</div><div class="chv"><b class="${over?'neg':''}">${f(sp)}</b><small>از ${f(c.lim)} ${S.u}</small></div><div class="bar"><u style="width:${p}%;background:${over?'var(--neg)':'var(--c)'}"></u></div><div class="chs">${st}</div>${done?'':`<button class="lnk" data-act="chdel" data-v="${m0}">لغو چالش</button>`}</div>`}
 function chNew(){const m0=first(A),k=cat(CHC);if(!CHC)return;askNum('سقف '+k.n+' در '+MN[jp(m0)[1]-1]+' ('+S.u+')',S.bud[CHC]||'',n=>{if(!n)return;S.ch=(S.ch||[]).filter(x=>x.m!==m0);S.ch.push({m:m0,c:CHC,lim:n});save();render()})}
+
+// ---- v1.11: anomaly, weekly summary, frequent, bills
+function anomaly(o){if(o.t==='tr')return'';const s0=add(today(),-180),L=S.tx.filter(x=>x!==EDT&&x.t===o.t&&x.c===o.c&&x.d>=s0).map(x=>x.a).sort((p,q)=>p-q);if(L.length<5)return'';const md=L[L.length>>1],mx=L[L.length-1];if(o.a<md*5||o.a<=mx)return'';const k=Math.round(o.a/md);return `این مبلغ (${f(o.a)}) حدود ${k} برابر خرج معمول «${cat(o.c).n}» (${f(md)}) است. یه صفر اضافه نزدی؟ اگه درسته ذخیره کن.`}
+function wkCard(T){const t=T||today(),wd=(D(t).getUTCDay()+1)%7;let e;if(wd===6)e=t;else if(wd===0)e=add(t,-1);else return'';const s0=add(e,-6);if(S.wkx===s0)return'';
+  const sum=(a,b)=>{let O=0;const by={},dy={};S.tx.forEach(x=>{if(x.t!=='out'||x.d<a||x.d>b)return;O+=x.a;by[x.c]=(by[x.c]||0)+x.a;dy[x.d]=(dy[x.d]||0)+x.a});return{O,by,dy}};
+  const w=sum(s0,e),p=sum(add(s0,-7),add(e,-7));if(!w.O&&!p.O)return'';const ch=p.O?Math.round((w.O-p.O)/p.O*100):null;
+  const tc=Object.entries(w.by).sort((a,b)=>b[1]-a[1])[0],td=Object.entries(w.dy).sort((a,b)=>b[1]-a[1])[0],DN=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];
+  return `<div class="card wkc"><div class="wkh"><b>🗓 خلاصه‌ی این هفته</b><button class="mini" data-act="wkx" data-v="${s0}" aria-label="بستن">✕</button></div><div class="wkv"><b class="neg">${f(w.O)}</b><small>${S.u}${ch===null?'':` · <span class="${ch>0?'neg':'pos'}">${ch>0?'▲':'▼'} ${Math.abs(ch)}٪</span> نسبت به هفته‌ی قبل (${f(p.O)})`}</small></div>${tc?`<div class="wkr"><span>پرخرج‌ترین دسته</span><b>${cat(tc[0]).e} ${esc(cat(tc[0]).n)} · ${f(tc[1])}</b></div>`:''}${td?`<div class="wkr"><span>پرخرج‌ترین روز</span><b>${DN[D(td[0]).getUTCDay()]} ${jp(td[0])[2]} ${MN[jp(td[0])[1]-1]} · ${f(td[1])}</b></div>`:''}</div>`}
+function freq(){const s0=add(today(),-90),m={};S.tx.forEach(x=>{if(x.t==='tr'||x.d<s0)return;const k=x.c+'|'+x.a+'|'+(x.n||'');m[k]=m[k]||{c:x.c,a:x.a,n:x.n||'',t:x.t,ac:x.ac,k:0,d:''};m[k].k++;if(x.d>m[k].d){m[k].d=x.d;m[k].ac=x.ac}});return Object.values(m).filter(o=>o.k>=2&&S.cats.some(c=>c.id===o.c)).sort((p,q)=>q.k-p.k||q.d.localeCompare(p.d)).slice(0,6)}
+let FQ=[];
+function fqR(){FQ=freq();const el=$('qfr');el.innerHTML=FQ.length?'<div class="lbl" style="margin-top:0">پرتکرارها · با یه ضربه ثبت می‌شه</div><div class="chips">'+FQ.map((o,i)=>{const c=cat(o.c);return `<button class="chip fqc" type="button" data-fq="${i}" style="--c:${c.c}">${c.e} ${esc(o.n||c.n)} <b>${f(o.a)}</b></button>`}).join('')+'</div>':'';el.style.display=FQ.length?'':'none'}
+function fqAdd(o){const d=S.mode==='d'?A:today(),x={id:uid(),d,a:o.a,c:o.c,ac:S.accs.some(a=>a.id===o.ac)?o.ac:(S.accs[0]||{}).id,n:o.n,t:o.t,img:null,g:''};S.tx.push(x);save();$('qbg').classList.remove('open');render();if(x.t==='out')budAlert(x.c,d);UNDO={x,add:1};clearTimeout(UT);const u=$('undo');u.querySelector('span').textContent=(cat(x.c).n)+' '+f(x.a)+' ثبت شد';u.classList.add('open');UT=setTimeout(()=>{u.classList.remove('open');UNDO=null},6000)}
+const BLK=['💡 برق','💧 آب','🔥 گاز','☎️ تلفن ثابت','🌐 اینترنت','📱 موبایل'];
+function blCat(){const o=S.cats.filter(c=>c.t==='out');return(o.find(c=>/قبض|قبوض/.test(c.n))||o[0]||{}).id}
+function blRender(){const L=S.bills||[];$('blist').innerHTML=(L.length?L.map(b=>{const P=S.tx.filter(x=>x.bl===b.id).sort((p,q)=>p.d.localeCompare(q.d)),last=P[P.length-1],prev=P[P.length-2],avg=P.length?P.reduce((s,x)=>s+x.a,0)/P.length:0,ch=last&&prev&&prev.a?Math.round((last.a-prev.a)/prev.a*100):null,six=P.slice(-6),mx=Math.max(1,...six.map(x=>x.a));
+  return `<div class="blc"><div class="blh"><b>${esc(b.n)}</b><button class="mini" data-bdel="${b.id}" aria-label="حذف">✕</button></div>${b.sh?`<button class="blsh" type="button" data-bcp="${esc(b.sh)}">شناسه: <span dir="ltr">${esc(b.sh)}</span> <em>کپی</em></button>`:''}<div class="blv"><div><small>آخرین</small><b>${last?f(last.a):'—'}</b><small>${last?jd(last.d):''}</small></div><div><small>میانگین</small><b>${avg?f(avg):'—'}</b></div><div><small>تغییر</small><b class="${ch>0?'neg':ch<0?'pos':''}">${ch===null?'—':(ch>0?'▲':'▼')+Math.abs(ch)+'٪'}</b></div></div>${six.length>1?`<div class="blbars">${six.map(x=>`<i style="height:${Math.max(8,x.a/mx*100)}%" title="${f(x.a)}"><u>${MN[jp(x.d)[1]-1]}</u></i>`).join('')}</div>`:''}<button class="btn s" type="button" data-bpay="${b.id}" style="margin-top:10px">ثبت پرداخت</button></div>`}).join(''):emptyArt('🧾','هنوز قبضی اضافه نکردی','آب، برق، گاز و اینترنت رو اضافه کن تا ببینی هر دوره چقدر شده.'))+`<div class="lbl">افزودن قبض</div><div class="chips">${BLK.map(k=>`<button class="chip" type="button" data-badd="${k}">${k}</button>`).join('')}<button class="chip" type="button" data-badd="">＋ دیگر</button></div>`}
+function blAdd(k){askNum('قبض '+(k||'جدید')+' · شناسه قبض (اختیاری)','',(n,t)=>{const nm=(t||k||'').trim();if(!nm)return;S.bills=S.bills||[];S.bills.push({id:uid(),n:nm,sh:n?String(Math.round(n)):''});save();blRender()},{text:k?'':'نام قبض'});if(k){$('nt1').style.display='';$('nt1').value=k;}}
+function blPay(id){const b=(S.bills||[]).find(x=>x.id===id);if(!b)return;const P=S.tx.filter(x=>x.bl===id),last=P.sort((p,q)=>q.d.localeCompare(p.d))[0];askNum('مبلغ قبض '+b.n+' ('+S.u+')',last?last.a:'',n=>{if(!n)return;const c=blCat();if(!c)return;S.tx.push({id:uid(),d:today(),a:n,c,ac:(S.accs[0]||{}).id,n:b.n,t:'out',img:null,g:'',bl:id});save();blRender();render();budAlert(c,today())})}
 function vBud(){
   const a=first(A),r=[a,add(first(add(a,32)),-1)],sp={},ea={};inR(r).forEach(x=>x.t==='out'?sp[x.c]=(sp[x.c]||0)+x.a:ea[x.c]=(ea[x.c]||0)+x.a);
   const outs=S.cats.filter(c=>c.t==='out'),ins=S.cats.filter(c=>c.t==='in'),sum=(L,o)=>L.reduce((s,c)=>s+(o[c.id]||0),0),G=S.goal||{};
@@ -651,11 +679,11 @@ function vSet(){
   return `<div class="sgt" style="margin-top:4px">ظاهر و دسته‌ها</div><div class="sg">${row('app','🎨','#8b5cf6','ظاهر',(isLt(curT())?'روشن':'تاریک')+' · '+TP[famOf(curT())].n+' · '+S.u,`<i class="pdot" style="background:${tgr(famOf(curT()))}"></i>`+ch)}${row('mgr','🗂','#ff5fb7','دسته‌ها','رنگ، آیکون، اندازه و ترتیب · '+S.cats.length+' دسته',ch)}</div>
   <div class="sgt">امنیت و حریم خصوصی</div><div class="sg">${row('lk','🔒','#2fe6d3','قفل با رمز',lk?'روشن · رمز 4 رقمی':'خاموش',tg(lk))}${BIO?row('bio','bio','#8b5cf6','Face ID / اثر انگشت',localStorage.getItem('bd-bio')?'روشن · کنار رمز':'ورود سریع‌تر روی همین دستگاه',tg(!!localStorage.getItem('bd-bio'))):''}${row('hid','👁','#3b82f6','مخفی کردن مبالغ','محتوای صفحه تار می‌شود',tg(hd))}</div>
 <div class="sgt">بودجه و هشدارها</div><div class="sg">${row('bal','🔔','#ff5c7a','هشدار بودجه‌ی دسته‌ها','وقتی خرج یه دسته به ۸۰٪ و ۱۰۰٪ بودجه‌ش رسید',tg(S.balert!==false))}${row('rem','🔔','#ffd21f','یادآوری شبانه','اگه امروز تراکنشی ثبت نکردی خبرت کنم',tg(localStorage.getItem('bd-remind')==='1'))}</div>
-  <div class="sgt">خودکارسازی</div><div class="sg">${row('rec','🔁','#ff9f43','تراکنش‌های تکراری',cnt?cnt+' مورد فعال':'اجاره، اشتراک و هزینه‌های ماهانه',ch)}${row('dbt','dbt','#4dd0e1','اقساط و بدهی',dActive()?dActive()+' مورد فعال'+(dueSoon()?' · '+dueSoon()+' سررسید نزدیک':''):'قسط، بدهی و طلب با یادآوری سررسید',ch)}${row('siri','siri','#3b82f6','میانبر Siri','ثبت سریع با یه جمله از Shortcuts',ch)}${row('smsg','siri','#2fe6d3','ثبت خودکار پیامک بانک','با اتوماسیون Shortcuts',ch)}</div>
+  <div class="sgt">خودکارسازی</div><div class="sg">${row('rec','🔁','#ff9f43','تراکنش‌های تکراری',cnt?cnt+' مورد فعال':'اجاره، اشتراک و هزینه‌های ماهانه',ch)}${row('bills','📊','#ffd21f','قبض‌های من',(S.bills||[]).length?(S.bills||[]).length+' قبض':'آب، برق، گاز، اینترنت با شناسه و تاریخچه',ch)}${row('dbt','dbt','#4dd0e1','اقساط و بدهی',dActive()?dActive()+' مورد فعال'+(dueSoon()?' · '+dueSoon()+' سررسید نزدیک':''):'قسط، بدهی و طلب با یادآوری سررسید',ch)}${row('siri','siri','#3b82f6','میانبر Siri','ثبت سریع با یه جمله از Shortcuts',ch)}${row('smsg','siri','#2fe6d3','ثبت خودکار پیامک بانک','با اتوماسیون Shortcuts',ch)}</div>
   <div class="sgt">بکاپ</div><div class="sg">${(()=>{const lb=localStorage.getItem('bd-lastbk'),old=!lb||(D(today())-D(lb))/864e5>7;return row('icl','cl','#3b82f6','ارسال بکاپ به Files / iCloud',(lb?'آخرین بکاپ: '+jd(lb):'هنوز بکاپ نگرفتی')+(old?' · ⏰ وقت بکاپ جدیده':''),ch)})()}${row('ex','⬇','#9ccc65','ذخیره‌ی بکاپ','خروجی فایل JSON',ch)}${row('im','⬆','#4dd0e1','بازیابی از فایل','جایگزینی با فایل بکاپ',ch)}</div>
   <div class="sgt">ورود و خروج اطلاعات</div><div class="sg">${row('csv','📊','#ffd21f','خروجی اکسل (CSV)','همه‌ی تراکنش‌ها با تاریخ شمسی',ch)}${row('imcsv','📊','#2fe6d3','وارد کردن از اکسل (CSV)','تاریخ، نوع، دسته، حساب، مبلغ، توضیح',ch)}${row('impc','📥','#ff9f43','وارد کردن بکاپ CANdo','اطلاعات اپ مالی قبلی را اضافه کن',ch)}</div>
   <div class="sgt">منطقه‌ی خطر</div><div class="sg">${row('wipe','🗑','#ff5c7a','پاک کردن همه‌ی اطلاعات','تراکنش‌ها، حساب‌ها، دسته‌ها و بودجه‌ها','','dng')}</div>
-  <div class="msg" id="msg" style="text-align:center"></div><div class="empty" style="font-size:12px;padding:10px">اطلاعات فقط روی همین دستگاه ذخیره می‌شود.<br>نسخه‌ی 1.10.1</div>`;
+  <div class="msg" id="msg" style="text-align:center"></div><div class="empty" style="font-size:12px;padding:10px">اطلاعات فقط روی همین دستگاه ذخیره می‌شود.<br>نسخه‌ی 1.11</div>`;
 }
 let _pv='home';
 function render(){
@@ -731,6 +759,8 @@ else if(a==='edtx'){const x=S.tx.find(y=>y.id===id);if(!x)return;if(x.t==='tr')d
   else if(a==='facc'){FA=v;render()}
   else if(a==='ftag'){TG=TG===v?'':v;render()}
   else if(a==='trc'){TRC=v;render()}
+  else if(a==='bills'){blRender();$('blg').classList.add('open')}
+  else if(a==='wkx'){S.wkx=v;save();render()}
   else if(a==='chc'){CHC=v;render()}
   else if(a==='chnew')chNew();
   else if(a==='chdel')askC('چالش این ماه لغو شود؟',()=>{S.ch=(S.ch||[]).filter(x=>x.m!==v);save();render()});
@@ -853,6 +883,7 @@ $('atg').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;ATG=ATG==
 $('acat').onchange=()=>{sugg();atgR()};
 $('arc').onclick=()=>{RECON=!RECON;$('arc').classList.toggle('on',RECON)};
 $('as').onclick=()=>{const a=num($('aa').value);if(!a){$('ah').textContent='مبلغ را وارد کن';return}const cid=$('acat').value,c=cat(cid),d=j2i(+$('ady').value,+$('adm').value,+$('add2').value),o={d,a,c:cid,ac:$('aac').value,n:$('an').value.trim(),t:c.t,img:ADI||null,g:ATG||''};
+  const an=anomaly(o);if(an&&!(EDT&&EDT.a===a)&&!$('as')._ok){askC(an,()=>{$('as')._ok=1;$('as').click()});return}$('as')._ok=0;
   if(EDT)Object.assign(EDT,o);else{o.id=Date.now().toString(36)+Math.random().toString(36).slice(2,5);S.tx.push(o);if(RECON){S.rec=S.rec||[];S.rec.push({id:o.id,t:o.t,c:cid,a,ac:o.ac,n:o.n,day:jp(d)[2],last:first(d)})}}
   save();$('abg').classList.remove('open');render();if(o.t==='out')budAlert(cid,d)};
 $('adl').onclick=()=>delTx(EDT,()=>$('abg').classList.remove('open'));
@@ -884,11 +915,14 @@ if(!raw)return null;let a=num(raw);if(!a)return null;
   if(io&&!oo)isIn=true;else if(oo&&!io)isIn=false;else if(io&&oo)isIn=io.index<oo.index;else isIn=/[+]\s*[\d]/.test(t0);
   const c=catFor(t,isIn);if(!c)return null;const ac=S.accs.find(x=>t.includes(x.n));
   return{a,id:c.id,n:'پیامک بانک',d,ac:ac&&ac.id,sms:1}}
-$('qk').onclick=()=>{$('qi').value='';$('qm').textContent='مبلغ و یه کلمه‌ی دسته بنویس؛ مثل «دیروز تاکسی 80 هزار با کارت». متن پیامک بانک هم قبوله؛ مبلغ و تاریخ و نوع رو خودم پر می‌کنم.';$('qbg').classList.add('open');setTimeout(()=>$('qi').focus(),60)};
+$('qk').onclick=()=>{$('qi').value='';$('qm').textContent='مبلغ و یه کلمه‌ی دسته بنویس؛ مثل «دیروز تاکسی 80 هزار با کارت». متن پیامک بانک هم قبوله؛ مبلغ و تاریخ و نوع رو خودم پر می‌کنم.';fqR();$('qbg').classList.add('open');setTimeout(()=>{if(!FQ.length)$('qi').focus()},60)};
 $('qs').onclick=()=>{const t=$('qi').value,sm=t.length>25&&/برداشت|واریز|مانده|موجودی|ریال|بانک/.test(t),r=sm?parseSms(t):parseQ(t);if(!r){$('qm').textContent=sm?'مبلغ را از پیامک پیدا نکردم. مبلغ را دستی بنویس.':'مبلغ پیدا نشد. مثلاً «ناهار 150 هزار» بنویس.';return}$('qbg').classList.remove('open');openAdd(r.id,r);if(r.sms)$('ah').textContent=f(r.a)+' '+S.u+' · از پیامک؛ قبل از ذخیره بررسی کن'};
 $('qpaste').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(t&&t.trim()){$('qi').value=t.trim();$('qm').textContent='متن چسبانده شد؛ «ادامه» را بزن.'}else $('qm').textContent='کلیپ‌بورد خالی است.'}catch(e){$('qm').textContent='دسترسی به کلیپ‌بورد ممکن نشد؛ متن را دستی بچسبان.'}};
 $('qi').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('qs').click()}};
 $('qx').onclick=()=>$('qbg').classList.remove('open');
+$('qfr').onclick=e=>{const b=e.target.closest('[data-fq]');if(b&&FQ[+b.dataset.fq])fqAdd(FQ[+b.dataset.fq])};
+$('blist').onclick=e=>{const t=e.target.closest('[data-bpay],[data-bdel],[data-badd],[data-bcp]');if(!t)return;if(t.dataset.bpay)blPay(t.dataset.bpay);else if(t.dataset.bdel){const b=(S.bills||[]).find(x=>x.id===t.dataset.bdel);askC('قبض «'+(b?b.n:'')+'» حذف شود؟ پرداخت‌های ثبت‌شده می‌مونن.',()=>{S.bills=S.bills.filter(x=>x.id!==t.dataset.bdel);save();blRender()})}else if(t.dataset.bcp!==undefined){try{navigator.clipboard.writeText(t.dataset.bcp);t.querySelector('em').textContent='کپی شد ✓'}catch(_){}}else blAdd(t.dataset.badd)};
+$('blx').onclick=()=>$('blg').classList.remove('open');
 [$('abg'),$('qbg')].forEach(b=>b.addEventListener('click',e=>{if(e.target===b)b.classList.remove('open')}));
 
 // ---- appearance sheet
