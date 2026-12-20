@@ -1,8 +1,9 @@
-const CACHE = 'budget-v11';
+const CACHE = 'budget-v12';
 const ASSETS = [
   './',
   './index.html',
   './sync.js',
+  './fonts/Vazirmatn.woff2',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',

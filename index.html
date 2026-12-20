@@ -13,6 +13,8 @@
 <script>try{if(localStorage.getItem("bd-lock"))document.documentElement.classList.add("lkd")}catch(e){}</script>
 <script>try{var m={l:"l",c:"c",cl:"c l",g:"g",gl:"g l",x:"x",xl:"x l"}[localStorage.getItem("bd-theme")];if(m)m.split(" ").forEach(function(x){document.documentElement.classList.add(x)})}catch(e){}</script>
 <style>
+@font-face{font-family:Vazirmatn;src:url(fonts/Vazirmatn.woff2) format("woff2");font-weight:100 900;font-display:swap}
+
 :root{--hc:#fff;--yt:rgba(255,95,183,.16);--bg:#07050f;--card:#14102a;--c2:#1c1640;--line:#2a2250;--mute:#9a93c4;--txt:#f4f0ff;--y:#ff5fb7;--t:#2fe6d3;--p:#8b5cf6;--g:linear-gradient(135deg,#ff5fb7,#8b5cf6 55%,#3b82f6);--neg:#ff6b8a;--pos:#2fe6d3}
 html.l{--bg:#f6f2ff;--card:#fff;--c2:#efe9ff;--line:#e6defa;--mute:#7a7399;--txt:#1c1236;--y:#e0399a;--t:#0fb9a8;--g:linear-gradient(135deg,#ec4899,#8b5cf6 55%,#3b82f6);--neg:#e5486a;--pos:#0fb9a8}
 html.c{--bg:#000;--card:#1b1b1b;--c2:#2b2b2b;--line:#2c2c2c;--mute:#8d8d8d;--txt:#f2f2f2;--y:#ffd21f;--t:#0abab5;--g:#ffd21f;--hc:#1a1500;--yt:rgba(255,210,31,.16);--neg:#ff7a7a;--pos:#0abab5}
@@ -385,6 +387,10 @@ html.l .tile:not(.add)::before{background:radial-gradient(120% 75% at 50% -10%,c
 .hero button.on{box-shadow:inset 0 0 0 2px var(--y)}
 @media (hover:hover){.hero button:not(.on):hover{border-color:color-mix(in srgb,var(--txt) 22%,var(--line))}}
 html.l .hero .hn,html.l .hero .hi{box-shadow:0 1px 2px rgba(30,20,60,.05),0 10px 22px -18px rgba(40,20,90,.3)}
+/* text fixes v1.8.1 */
+.tile small{line-height:1.75;padding-block:1px 3px;overflow:hidden;overflow:clip;overflow-clip-margin:4px}
+.tile b,.hero b,.numf{line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top);background:var(--bg);z-index:50;pointer-events:none}
 </style>
 </head>
 <body>
@@ -613,7 +619,7 @@ function vSet(){
   <div class="sgt">بکاپ</div><div class="sg">${(()=>{const lb=localStorage.getItem('bd-lastbk'),old=!lb||(D(today())-D(lb))/864e5>7;return row('icl','cl','#3b82f6','ارسال بکاپ به Files / iCloud',(lb?'آخرین بکاپ: '+jd(lb):'هنوز بکاپ نگرفتی')+(old?' · ⏰ وقت بکاپ جدیده':''),ch)})()}${row('ex','⬇','#9ccc65','ذخیره‌ی بکاپ','خروجی فایل JSON',ch)}${row('im','⬆','#4dd0e1','بازیابی از فایل','جایگزینی با فایل بکاپ',ch)}</div>
   <div class="sgt">ورود و خروج اطلاعات</div><div class="sg">${row('csv','📊','#ffd21f','خروجی اکسل (CSV)','همه‌ی تراکنش‌ها با تاریخ شمسی',ch)}${row('imcsv','📊','#2fe6d3','وارد کردن از اکسل (CSV)','تاریخ، نوع، دسته، حساب، مبلغ، توضیح',ch)}${row('impc','📥','#ff9f43','وارد کردن بکاپ CANdo','اطلاعات اپ مالی قبلی را اضافه کن',ch)}</div>
   <div class="sgt">منطقه‌ی خطر</div><div class="sg">${row('wipe','🗑','#ff5c7a','پاک کردن همه‌ی اطلاعات','تراکنش‌ها، حساب‌ها، دسته‌ها و بودجه‌ها','','dng')}</div>
-  <div class="msg" id="msg" style="text-align:center"></div><div class="empty" style="font-size:12px;padding:10px">اطلاعات فقط روی همین دستگاه ذخیره می‌شود.<br>نسخه‌ی 1.8</div>`;
+  <div class="msg" id="msg" style="text-align:center"></div><div class="empty" style="font-size:12px;padding:10px">اطلاعات فقط روی همین دستگاه ذخیره می‌شود.<br>نسخه‌ی 1.8.1</div>`;
 }
 let _pv='home';
 function render(){
