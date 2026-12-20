@@ -418,6 +418,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .blsh{background:var(--c2);border:0;border-radius:10px;padding:5px 10px;font-size:12px;color:var(--mute);margin-top:6px}.blsh span{color:var(--txt);font-weight:700;letter-spacing:.5px}.blsh em{font-style:normal;color:var(--y);margin-inline-start:6px}
 .blv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}.blv>div{background:var(--c2);border-radius:12px;padding:6px 8px}.blv small{display:block;color:var(--mute);font-size:11px;line-height:1.7}.blv b{font-size:14px;font-weight:800}
 .blbars{display:flex;align-items:flex-end;gap:6px;height:64px;margin-top:10px;padding-bottom:16px}.blbars i{flex:1;background:color-mix(in srgb,var(--y) 55%,transparent);border-radius:6px 6px 3px 3px;position:relative}.blbars i:last-child{background:var(--y)}.blbars u{position:absolute;bottom:-16px;left:0;right:0;text-align:center;font-size:10px;color:var(--mute);text-decoration:none}
+/* v2.0 fav */
+.fqe{background:none;border:0;color:var(--y);font-size:12px;font-weight:700;padding:0 6px;float:left}
+.fvr .mini{width:30px;height:30px;font-size:13px}.fvr .mini[disabled]{opacity:.3}.fvr span{min-width:0}.fvr span b,.fvr span small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.fvf input{background:var(--c2)!important;border-radius:14px}
+.fvf #fvc .chip.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,var(--card))}
 </style>
 </head>
 <body>
@@ -453,6 +458,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   <div class="two"><button class="btn" id="qs">ادامه</button><button class="btn s" id="qx">بستن</button></div>
 </div></div>
 <div class="bg" id="blg"><div class="sheet" style="max-height:92vh"><h2>🧾 قبض‌های من</h2><div id="blist"></div><button class="btn s" id="blx" style="margin-top:12px">بستن</button></div></div>
+<div class="bg" id="fvg"><div class="sheet" style="max-height:92vh"><h2>⚡ پرتکرارها</h2><div class="hint" style="margin:-4px 0 10px">این‌ها توی «ثبت سریع» با یه ضربه ثبت می‌شن، به همین ترتیب.</div><div id="fvbody"></div><button class="btn s" id="fvx" style="margin-top:12px">بستن</button></div></div>
 <div class="bg" id="nbg"><div class="sheet"><h2 id="nt"></h2><input id="nt1" style="margin-bottom:8px" autocomplete="off"><input id="nv" inputmode="decimal" placeholder="0" autocomplete="off" style="font-size:28px;font-weight:800;text-align:center;color:var(--y);padding:16px"><div class="hint" id="nh"></div><div class="two"><button class="btn" id="ns">ذخیره</button><button class="btn s" id="nxc">بستن</button></div><button class="mb" id="nr" style="color:var(--neg);text-align:center">حذف مبلغ</button></div></div>
 <div class="bg" id="vbg"><div class="sheet" style="max-height:92vh"><h2>🎨 ظاهر</h2><div id="vbody"></div><button class="btn s" id="vx" style="margin-top:14px">بستن</button></div></div>
 <div class="bg" id="mbg"><div class="sheet" style="max-height:92vh"><h2>🗂 دسته‌ها</h2><div class="lbl" style="margin-top:4px">سبک آیکون‌ها</div><div class="istg" id="istg"><button data-ist="e">😀 عادی</button><button data-ist="l">✏️ خطی</button></div><div class="hint" style="margin:-4px 0 6px;font-size:12.5px">برای ویرایش روی هر دسته بزن. برای جابه‌جایی، انگشتت رو روی دسته نگه دار و بکشش.</div><div id="mlist"></div><button class="btn s" id="mx" style="margin-top:10px">بستن</button></div></div>
@@ -645,9 +651,10 @@ function wkCard(T){const t=T||today(),wd=(D(t).getUTCDay()+1)%7;let e;if(wd===6)
   const w=sum(s0,e),p=sum(add(s0,-7),add(e,-7));if(!w.O&&!p.O)return'';const ch=p.O?Math.round((w.O-p.O)/p.O*100):null;
   const tc=Object.entries(w.by).sort((a,b)=>b[1]-a[1])[0],td=Object.entries(w.dy).sort((a,b)=>b[1]-a[1])[0],DN=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];
   return `<div class="card wkc"><div class="wkh"><b>🗓 خلاصه‌ی این هفته</b><button class="mini" data-act="wkx" data-v="${s0}" aria-label="بستن">✕</button></div><div class="wkv"><b class="neg">${f(w.O)}</b><small>${S.u}${ch===null?'':` · <span class="${ch>0?'neg':'pos'}">${ch>0?'▲':'▼'} ${Math.abs(ch)}٪</span> نسبت به هفته‌ی قبل (${f(p.O)})`}</small></div>${tc?`<div class="wkr"><span>پرخرج‌ترین دسته</span><b>${cat(tc[0]).e} ${esc(cat(tc[0]).n)} · ${f(tc[1])}</b></div>`:''}${td?`<div class="wkr"><span>پرخرج‌ترین روز</span><b>${DN[D(td[0]).getUTCDay()]} ${jp(td[0])[2]} ${MN[jp(td[0])[1]-1]} · ${f(td[1])}</b></div>`:''}</div>`}
-function freq(){const s0=add(today(),-90),m={};S.tx.forEach(x=>{if(x.t==='tr'||x.d<s0)return;const k=x.c+'|'+x.a+'|'+(x.n||'');m[k]=m[k]||{c:x.c,a:x.a,n:x.n||'',t:x.t,ac:x.ac,k:0,d:''};m[k].k++;if(x.d>m[k].d){m[k].d=x.d;m[k].ac=x.ac}});return Object.values(m).filter(o=>o.k>=2&&S.cats.some(c=>c.id===o.c)).sort((p,q)=>q.k-p.k||q.d.localeCompare(p.d)).slice(0,6)}
+function freq(){const F=(S.fav||[]).filter(o=>S.cats.some(c=>c.id===o.c)).map(o=>Object.assign({},o,{t:cat(o.c).t}));if(F.length)return F;return autoFreq()}
+function autoFreq(){const s0=add(today(),-90),m={};S.tx.forEach(x=>{if(x.t==='tr'||x.d<s0)return;const k=x.c+'|'+x.a+'|'+(x.n||'');m[k]=m[k]||{c:x.c,a:x.a,n:x.n||'',t:x.t,ac:x.ac,k:0,d:''};m[k].k++;if(x.d>m[k].d){m[k].d=x.d;m[k].ac=x.ac}});return Object.values(m).filter(o=>o.k>=2&&S.cats.some(c=>c.id===o.c)).sort((p,q)=>q.k-p.k||q.d.localeCompare(p.d)).slice(0,6)}
 let FQ=[];
-function fqR(){FQ=freq();const el=$('qfr');el.innerHTML=FQ.length?'<div class="lbl" style="margin-top:0">پرتکرارها · با یه ضربه ثبت می‌شه</div><div class="chips">'+FQ.map((o,i)=>{const c=cat(o.c);return `<button class="chip fqc" type="button" data-fq="${i}" style="--c:${c.c}">${c.e} ${esc(o.n||c.n)} <b>${f(o.a)}</b></button>`}).join('')+'</div>':'';el.style.display=FQ.length?'':'none'}
+function fqR(){FQ=freq();const el=$('qfr');el.innerHTML=FQ.length?'<div class="lbl" style="margin-top:0">پرتکرارها · با یه ضربه ثبت می‌شه <button type="button" class="fqe" data-fqe="1">ویرایش</button></div><div class="chips">'+FQ.map((o,i)=>{const c=cat(o.c);return `<button class="chip fqc" type="button" data-fq="${i}" style="--c:${c.c}">${c.e} ${esc(o.n||c.n)} <b>${f(o.a)}</b></button>`}).join('')+'</div>':'';el.style.display=FQ.length?'':'none'}
 function fqAdd(o){const d=S.mode==='d'?A:today(),x={id:uid(),d,a:o.a,c:o.c,ac:S.accs.some(a=>a.id===o.ac)?o.ac:(S.accs[0]||{}).id,n:o.n,t:o.t,img:null,g:''};S.tx.push(x);save();$('qbg').classList.remove('open');render();if(x.t==='out')budAlert(x.c,d);UNDO={x,add:1};clearTimeout(UT);const u=$('undo');u.querySelector('span').textContent=(cat(x.c).n)+' '+f(x.a)+' ثبت شد';u.classList.add('open');UT=setTimeout(()=>{u.classList.remove('open');UNDO=null},6000)}
 const BLK=['💡 برق','💧 آب','🔥 گاز','☎️ تلفن ثابت','🌐 اینترنت','📱 موبایل'];
 function blCat(){const o=S.cats.filter(c=>c.t==='out');return(o.find(c=>/قبض|قبوض/.test(c.n))||o[0]||{}).id}
@@ -655,6 +662,17 @@ function blRender(){const L=S.bills||[];$('blist').innerHTML=(L.length?L.map(b=>
   return `<div class="blc"><div class="blh"><b>${esc(b.n)}</b><button class="mini" data-bdel="${b.id}" aria-label="حذف">✕</button></div>${b.sh?`<button class="blsh" type="button" data-bcp="${esc(b.sh)}">شناسه: <span dir="ltr">${esc(b.sh)}</span> <em>کپی</em></button>`:''}<div class="blv"><div><small>آخرین</small><b>${last?f(last.a):'—'}</b><small>${last?jd(last.d):''}</small></div><div><small>میانگین</small><b>${avg?f(avg):'—'}</b></div><div><small>تغییر</small><b class="${ch>0?'neg':ch<0?'pos':''}">${ch===null?'—':(ch>0?'▲':'▼')+Math.abs(ch)+'٪'}</b></div></div>${six.length>1?`<div class="blbars">${six.map(x=>`<i style="height:${Math.max(8,x.a/mx*100)}%" title="${f(x.a)}"><u>${MN[jp(x.d)[1]-1]}</u></i>`).join('')}</div>`:''}<button class="btn s" type="button" data-bpay="${b.id}" style="margin-top:10px">ثبت پرداخت</button></div>`}).join(''):emptyArt('🧾','هنوز قبضی اضافه نکردی','آب، برق، گاز و اینترنت رو اضافه کن تا ببینی هر دوره چقدر شده.'))+`<div class="lbl">افزودن قبض</div><div class="chips">${BLK.map(k=>`<button class="chip" type="button" data-badd="${k}">${k}</button>`).join('')}<button class="chip" type="button" data-badd="">＋ دیگر</button></div>`}
 function blAdd(k){askNum('قبض '+(k||'جدید')+' · شناسه قبض (اختیاری)','',(n,t)=>{const nm=(t||k||'').trim();if(!nm)return;S.bills=S.bills||[];S.bills.push({id:uid(),n:nm,sh:n?String(Math.round(n)):''});save();blRender()},{text:k?'':'نام قبض'});if(k){$('nt1').style.display='';$('nt1').value=k;}}
 function blPay(id){const b=(S.bills||[]).find(x=>x.id===id);if(!b)return;const P=S.tx.filter(x=>x.bl===id),last=P.sort((p,q)=>q.d.localeCompare(p.d))[0];askNum('مبلغ قبض '+b.n+' ('+S.u+')',last?last.a:'',n=>{if(!n)return;const c=blCat();if(!c)return;S.tx.push({id:uid(),d:today(),a:n,c,ac:(S.accs[0]||{}).id,n:b.n,t:'out',img:null,g:'',bl:id});save();blRender();render();budAlert(c,today())})}
+
+// ---- v2.0: manage favorites
+let FVE=null;
+function fvOpen(){FVE=null;fvR();$('fvg').classList.add('open')}
+function fvR(){const L=S.fav||[],outs=S.cats;
+  const list=L.length?L.map((o,i)=>{const c=cat(o.c);return `<div class="row fvr" style="--c:${c.c}"><i>${CIC(c.e)}</i><span><b>${esc(o.n||c.n)}</b><small>${esc(c.n)} · ${f(o.a)} ${S.u}</small></span><button class="mini" data-fup="${i}" aria-label="بالا" ${i?'':'disabled'}>↑</button><button class="mini" data-fed="${i}" aria-label="ویرایش">✎</button><button class="mini" data-fdl="${i}" aria-label="حذف">✕</button></div>`}).join(''):emptyArt('⚡','هنوز پرتکراری نساختی','تا وقتی خالیه، اپ خودش از تراکنش‌های ۹۰ روز اخیر پیشنهاد می‌ده.');
+  const e=FVE?Object.assign({},FVE):{c:(S.cats.find(c=>c.t==='out')||{}).id,a:'',n:''};
+  const sug=autoFreq().filter(o=>!L.some(x=>x.c===o.c&&x.a===o.a&&(x.n||'')===(o.n||''))).slice(0,4);
+  $('fvbody').innerHTML=list+`<div class="lbl">${FVE&&FVE.i!=null?'ویرایش پرتکرار':'پرتکرار جدید'}</div><div class="csec fvf"><div class="chips" id="fvc">${outs.map(c=>`<button type="button" class="chip${c.id===e.c?' on':''}" data-fc="${c.id}" style="--c:${c.c}">${c.e} ${esc(c.n)}</button>`).join('')}</div><input id="fva" inputmode="decimal" placeholder="مبلغ" autocomplete="off" value="${e.a?f(e.a):''}" style="margin-top:10px"><input id="fvn" placeholder="عنوان (مثلاً نون، بنزین)" autocomplete="off" value="${esc(e.n||'')}" style="margin-top:8px"><div class="two" style="margin-top:10px"><button class="btn" type="button" id="fvs">${FVE&&FVE.i!=null?'ذخیره‌ی تغییر':'افزودن'}</button>${FVE&&FVE.i!=null?'<button class="btn s" type="button" id="fvc0">انصراف</button>':''}</div><div class="hint" id="fvm"></div></div>`+(sug.length?`<div class="lbl">پیشنهاد از تراکنش‌هات</div><div class="chips">${sug.map((o,i)=>{const c=cat(o.c);return `<button type="button" class="chip fqc" data-fsg="${i}" style="--c:${c.c}">＋ ${c.e} ${esc(o.n||c.n)} <b>${f(o.a)}</b></button>`}).join('')}</div>`:'');
+  $('fvbody')._sug=sug;FVE=FVE||{c:e.c};const fa=$('fva');fa.oninput=()=>fmtIn(fa)}
+function fvSave(){const a=num($('fva').value),n=$('fvn').value.trim(),c=FVE.c;if(!c)return;if(!a){$('fvm').textContent='مبلغ رو وارد کن';return}S.fav=S.fav||[];const o={c,a,n,ac:(S.accs[0]||{}).id};if(FVE.i!=null)S.fav[FVE.i]=Object.assign(S.fav[FVE.i],o);else{if(S.fav.length>=12){$('fvm').textContent='حداکثر ۱۲ پرتکرار';return}S.fav.push(o)}save();FVE=null;fvR();render()}
 function vBud(){
   const a=first(A),r=[a,add(first(add(a,32)),-1)],sp={},ea={};inR(r).forEach(x=>x.t==='out'?sp[x.c]=(sp[x.c]||0)+x.a:ea[x.c]=(ea[x.c]||0)+x.a);
   const outs=S.cats.filter(c=>c.t==='out'),ins=S.cats.filter(c=>c.t==='in'),sum=(L,o)=>L.reduce((s,c)=>s+(o[c.id]||0),0),G=S.goal||{};
@@ -679,11 +697,11 @@ function vSet(){
   return `<div class="sgt" style="margin-top:4px">ظاهر و دسته‌ها</div><div class="sg">${row('app','🎨','#8b5cf6','ظاهر',(isLt(curT())?'روشن':'تاریک')+' · '+TP[famOf(curT())].n+' · '+S.u,`<i class="pdot" style="background:${tgr(famOf(curT()))}"></i>`+ch)}${row('mgr','🗂','#ff5fb7','دسته‌ها','رنگ، آیکون، اندازه و ترتیب · '+S.cats.length+' دسته',ch)}</div>
   <div class="sgt">امنیت و حریم خصوصی</div><div class="sg">${row('lk','🔒','#2fe6d3','قفل با رمز',lk?'روشن · رمز 4 رقمی':'خاموش',tg(lk))}${BIO?row('bio','bio','#8b5cf6','Face ID / اثر انگشت',localStorage.getItem('bd-bio')?'روشن · کنار رمز':'ورود سریع‌تر روی همین دستگاه',tg(!!localStorage.getItem('bd-bio'))):''}${row('hid','👁','#3b82f6','مخفی کردن مبالغ','محتوای صفحه تار می‌شود',tg(hd))}</div>
 <div class="sgt">بودجه و هشدارها</div><div class="sg">${row('bal','🔔','#ff5c7a','هشدار بودجه‌ی دسته‌ها','وقتی خرج یه دسته به ۸۰٪ و ۱۰۰٪ بودجه‌ش رسید',tg(S.balert!==false))}${row('rem','🔔','#ffd21f','یادآوری شبانه','اگه امروز تراکنشی ثبت نکردی خبرت کنم',tg(localStorage.getItem('bd-remind')==='1'))}</div>
-  <div class="sgt">خودکارسازی</div><div class="sg">${row('rec','🔁','#ff9f43','تراکنش‌های تکراری',cnt?cnt+' مورد فعال':'اجاره، اشتراک و هزینه‌های ماهانه',ch)}${row('bills','📊','#ffd21f','قبض‌های من',(S.bills||[]).length?(S.bills||[]).length+' قبض':'آب، برق، گاز، اینترنت با شناسه و تاریخچه',ch)}${row('dbt','dbt','#4dd0e1','اقساط و بدهی',dActive()?dActive()+' مورد فعال'+(dueSoon()?' · '+dueSoon()+' سررسید نزدیک':''):'قسط، بدهی و طلب با یادآوری سررسید',ch)}${row('siri','siri','#3b82f6','میانبر Siri','ثبت سریع با یه جمله از Shortcuts',ch)}${row('smsg','siri','#2fe6d3','ثبت خودکار پیامک بانک','با اتوماسیون Shortcuts',ch)}</div>
+  <div class="sgt">خودکارسازی</div><div class="sg">${row('rec','🔁','#ff9f43','تراکنش‌های تکراری',cnt?cnt+' مورد فعال':'اجاره، اشتراک و هزینه‌های ماهانه',ch)}${row('fav','🔁','#ff5fb7','پرتکرارها',(S.fav||[]).length?(S.fav||[]).length+' مورد · ثبت با یه ضربه':'خودت بساز و مرتب کن',ch)}${row('bills','📊','#ffd21f','قبض‌های من',(S.bills||[]).length?(S.bills||[]).length+' قبض':'آب، برق، گاز، اینترنت با شناسه و تاریخچه',ch)}${row('dbt','dbt','#4dd0e1','اقساط و بدهی',dActive()?dActive()+' مورد فعال'+(dueSoon()?' · '+dueSoon()+' سررسید نزدیک':''):'قسط، بدهی و طلب با یادآوری سررسید',ch)}${row('siri','siri','#3b82f6','میانبر Siri','ثبت سریع با یه جمله از Shortcuts',ch)}${row('smsg','siri','#2fe6d3','ثبت خودکار پیامک بانک','با اتوماسیون Shortcuts',ch)}</div>
   <div class="sgt">بکاپ</div><div class="sg">${(()=>{const lb=localStorage.getItem('bd-lastbk'),old=!lb||(D(today())-D(lb))/864e5>7;return row('icl','cl','#3b82f6','ارسال بکاپ به Files / iCloud',(lb?'آخرین بکاپ: '+jd(lb):'هنوز بکاپ نگرفتی')+(old?' · ⏰ وقت بکاپ جدیده':''),ch)})()}${row('ex','⬇','#9ccc65','ذخیره‌ی بکاپ','خروجی فایل JSON',ch)}${row('im','⬆','#4dd0e1','بازیابی از فایل','جایگزینی با فایل بکاپ',ch)}</div>
   <div class="sgt">ورود و خروج اطلاعات</div><div class="sg">${row('csv','📊','#ffd21f','خروجی اکسل (CSV)','همه‌ی تراکنش‌ها با تاریخ شمسی',ch)}${row('imcsv','📊','#2fe6d3','وارد کردن از اکسل (CSV)','تاریخ، نوع، دسته، حساب، مبلغ، توضیح',ch)}${row('impc','📥','#ff9f43','وارد کردن بکاپ CANdo','اطلاعات اپ مالی قبلی را اضافه کن',ch)}</div>
   <div class="sgt">منطقه‌ی خطر</div><div class="sg">${row('wipe','🗑','#ff5c7a','پاک کردن همه‌ی اطلاعات','تراکنش‌ها، حساب‌ها، دسته‌ها و بودجه‌ها','','dng')}</div>
-  <div class="msg" id="msg" style="text-align:center"></div><div class="empty" style="font-size:12px;padding:10px">اطلاعات فقط روی همین دستگاه ذخیره می‌شود.<br>نسخه‌ی 1.11</div>`;
+  <div class="msg" id="msg" style="text-align:center"></div><div class="empty" style="font-size:12px;padding:10px">اطلاعات فقط روی همین دستگاه ذخیره می‌شود.<br>نسخه‌ی 2.0</div>`;
 }
 let _pv='home';
 function render(){
@@ -759,6 +777,7 @@ else if(a==='edtx'){const x=S.tx.find(y=>y.id===id);if(!x)return;if(x.t==='tr')d
   else if(a==='facc'){FA=v;render()}
   else if(a==='ftag'){TG=TG===v?'':v;render()}
   else if(a==='trc'){TRC=v;render()}
+  else if(a==='fav')fvOpen();
   else if(a==='bills'){blRender();$('blg').classList.add('open')}
   else if(a==='wkx'){S.wkx=v;save();render()}
   else if(a==='chc'){CHC=v;render()}
@@ -920,9 +939,17 @@ $('qs').onclick=()=>{const t=$('qi').value,sm=t.length>25&&/برداشت|وار�
 $('qpaste').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(t&&t.trim()){$('qi').value=t.trim();$('qm').textContent='متن چسبانده شد؛ «ادامه» را بزن.'}else $('qm').textContent='کلیپ‌بورد خالی است.'}catch(e){$('qm').textContent='دسترسی به کلیپ‌بورد ممکن نشد؛ متن را دستی بچسبان.'}};
 $('qi').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('qs').click()}};
 $('qx').onclick=()=>$('qbg').classList.remove('open');
-$('qfr').onclick=e=>{const b=e.target.closest('[data-fq]');if(b&&FQ[+b.dataset.fq])fqAdd(FQ[+b.dataset.fq])};
+$('qfr').onclick=e=>{if(e.target.closest('[data-fqe]')){$('qbg').classList.remove('open');fvOpen();return}const b=e.target.closest('[data-fq]');if(b&&FQ[+b.dataset.fq])fqAdd(FQ[+b.dataset.fq])};
 $('blist').onclick=e=>{const t=e.target.closest('[data-bpay],[data-bdel],[data-badd],[data-bcp]');if(!t)return;if(t.dataset.bpay)blPay(t.dataset.bpay);else if(t.dataset.bdel){const b=(S.bills||[]).find(x=>x.id===t.dataset.bdel);askC('قبض «'+(b?b.n:'')+'» حذف شود؟ پرداخت‌های ثبت‌شده می‌مونن.',()=>{S.bills=S.bills.filter(x=>x.id!==t.dataset.bdel);save();blRender()})}else if(t.dataset.bcp!==undefined){try{navigator.clipboard.writeText(t.dataset.bcp);t.querySelector('em').textContent='کپی شد ✓'}catch(_){}}else blAdd(t.dataset.badd)};
 $('blx').onclick=()=>$('blg').classList.remove('open');
+$('fvx').onclick=()=>$('fvg').classList.remove('open');
+$('fvbody').onclick=e=>{const t=e.target.closest('[data-fc],[data-fed],[data-fdl],[data-fup],[data-fsg],#fvs,#fvc0');if(!t)return;const L=S.fav||[];
+  if(t.dataset.fc){FVE=Object.assign(FVE||{},{c:t.dataset.fc,a:num($('fva').value),n:$('fvn').value});fvR()}
+  else if(t.id==='fvs')fvSave();else if(t.id==='fvc0'){FVE=null;fvR()}
+  else if(t.dataset.fed){const i=+t.dataset.fed;FVE=Object.assign({},L[i],{i});fvR();$('fva').focus()}
+  else if(t.dataset.fdl){const i=+t.dataset.fdl;askC('«'+(L[i].n||cat(L[i].c).n)+'» از پرتکرارها حذف شود؟',()=>{L.splice(i,1);save();FVE=null;fvR();render()})}
+  else if(t.dataset.fup){const i=+t.dataset.fup;if(i>0){[L[i-1],L[i]]=[L[i],L[i-1]];save();fvR()}}
+  else if(t.dataset.fsg){const o=$('fvbody')._sug[+t.dataset.fsg];if(o){S.fav=L;if(L.length<12)L.push({c:o.c,a:o.a,n:o.n||'',ac:o.ac});save();fvR()}}};
 [$('abg'),$('qbg')].forEach(b=>b.addEventListener('click',e=>{if(e.target===b)b.classList.remove('open')}));
 
 // ---- appearance sheet
