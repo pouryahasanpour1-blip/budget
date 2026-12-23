@@ -423,6 +423,16 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .fvr .mini{width:30px;height:30px;font-size:13px}.fvr .mini[disabled]{opacity:.3}.fvr span{min-width:0}.fvr span b,.fvr span small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
 .fvf input{background:var(--c2)!important;border-radius:14px}
 .fvf #fvc .chip.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,var(--card))}
+/* v2.3 motion */
+@keyframes dnIn{from{stroke-dasharray:0 400}}
+@keyframes dnSpin{from{transform:rotate(-200deg) scale(.86);opacity:.4}}
+.dna{animation:dnSpin .9s var(--e-out) backwards}
+.dna circle{animation-name:dnIn;animation-timing-function:linear;animation-fill-mode:backwards}
+.tl{stroke-dasharray:1 0}
+.cba .tl{stroke-dasharray:1;animation:wvDraw .9s var(--e-out) .3s backwards}
+@keyframes popIn{from{opacity:0;transform:scale(.86)}}
+.ent{animation:pgIn .34s var(--e-out) backwards}
+.entp{animation:popIn .38s var(--e-pop) backwards}
 /* v2.2 chart motion */
 @keyframes cbIn{from{transform:scaleY(0)}}
 @keyframes cfIn{from{opacity:0}}
@@ -621,6 +631,12 @@ function chartCard(){const B=buckets(),n=B.length,vals=B.map(b=>{let I=0,O=0;S.t
   const ch=(a,arr,cur)=>`<div class="chips" style="margin-bottom:10px">${arr.map(([v,x])=>`<button class="chip${cur===v?' on':''}" data-act="${a}" data-v="${v}">${x}</button>`).join('')}</div>`;
   return `<div class="card">${ch('cmet',[['out','هزینه'],['in','درآمد'],['net','مانده']],CM)}${ch('crng',[['w','هفته گذشته'],['m','ماه گذشته'],['6','6 ماه گذشته']],CR)}<div style="font-size:13px;color:var(--mute);margin-bottom:6px">${{out:'مجموع هزینه',in:'مجموع درآمد',net:'مجموع مانده'}[CM]}: <b style="color:var(--txt)">${f(tot)} ${S.u}</b></div><svg class="${an?'cba':''}" viewBox="0 0 ${W} ${T+H+30}" style="width:100%;height:auto">${g}</svg></div>`}
 let CHK={};
+const dnS=(a,l)=>`animation-delay:${(a*.75).toFixed(3)}s;animation-duration:${Math.max(.05,l*.75).toFixed(3)}s`;
+const MORPH={};
+function morph(fresh){const vw=$('view');if(fresh){for(const k in MORPH)delete MORPH[k]}
+  vw.querySelectorAll('.bar u,.tgi>i>u').forEach((u,i)=>{const k='w'+i,nw=u.style.width,ow=MORPH[k];MORPH[k]=nw;if(fresh||!ow||ow===nw||RM())return;u.style.transition='none';u.style.width=ow;void u.offsetWidth;u.style.transition='width .6s var(--e-out)';u.style.width=nw});
+  vw.querySelectorAll('.tile[style*="--bp:"]').forEach(t=>{const k='b'+(t.dataset.id||t.textContent.trim().slice(0,20)),nb=t.style.getPropertyValue('--bp').trim(),ob=MORPH[k];MORPH[k]=nb;if(fresh||!ob||ob===nb||RM())return;t.style.setProperty('--bp',ob);requestAnimationFrame(()=>requestAnimationFrame(()=>t.style.setProperty('--bp',nb)))});
+  if(fresh&&!RM())[['#txl>*',28,'ent',12],['.grid>.tile',22,'entp',16],['.nsd',10,'entp',40],['.sg>.srow',25,'ent',10],['#view>.row',30,'ent',10],['.gd',40,'ent',6]].forEach(([q,st,c,mx])=>{vw.querySelectorAll(q).forEach((e,i)=>{if(i>=mx)return;e.style.animationDelay=(120+i*st)+'ms';e.classList.add(c)})})}
 function waveCard(B,vals,an){const n=B.length,cum=[];vals.reduce((a,v,i)=>(cum[i]=a+v),0);const tot=cum[n-1]||0,mx=Math.max(0,...cum),mn=Math.min(0,...cum),r=mx-mn||1,H=110,T=16,W=320,P=10,y=v=>T+(mx-v)/r*H,z=y(0),xs=i=>n<2?W/2:P+(n-1-i)*(W-2*P)/(n-1),pts=cum.map((v,i)=>[xs(i),y(v)]),col=tot>=0?'var(--pos)':'var(--neg)';
   let d=`M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;for(let i=0;i<n-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2,k=6;d+=` C${(p1[0]+(p2[0]-p0[0])/k).toFixed(1)} ${(p1[1]+(p2[1]-p0[1])/k).toFixed(1)},${(p2[0]-(p3[0]-p1[0])/k).toFixed(1)} ${(p2[1]-(p3[1]-p1[1])/k).toFixed(1)},${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`}
   const L=pts[n-1];let g=`<defs><linearGradient id="wvg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${col};stop-opacity:.35"/><stop offset="1" style="stop-color:${col};stop-opacity:0"/></linearGradient></defs><line x1="0" x2="${W}" y1="${z}" y2="${z}" stroke="var(--line)" stroke-dasharray="3 4"/>`;
@@ -682,7 +698,8 @@ function vAcc(){
   const bal={};S.accs.forEach(a=>bal[a.id]=a.b||0);S.tx.forEach(x=>{if(x.t==='tr'){if(x.ac in bal)bal[x.ac]-=x.a;if(x.to in bal)bal[x.to]+=x.a}else if(x.ac in bal)bal[x.ac]+=x.t==='in'?x.a:-x.a});
   const tot=Object.values(bal).reduce((a,b)=>a+b,0);
   const pos=S.accs.map((a,i)=>({n:a.n,v:Math.max(0,bal[a.id]),c:PAL[i%9]})),ps=pos.reduce((x,y)=>x+y.v,0),CCc=2*Math.PI*36;let cu=0;
-  const dn=ps?`<svg viewBox="0 0 100 100" width="118" height="118" style="transform:rotate(-90deg);flex:none">${pos.filter(p=>p.v).map(p=>{const l=p.v/ps*CCc,o=-cu;cu+=l;return `<circle cx="50" cy="50" r="36" fill="none" stroke="${p.c}" stroke-width="16" stroke-dasharray="${l} ${CCc-l}" stroke-dashoffset="${o}"/>`}).join('')}</svg>`:`<svg viewBox="0 0 100 100" width="118" height="118" style="flex:none"><circle cx="50" cy="50" r="36" fill="none" stroke="var(--line)" stroke-width="16"/></svg>`;
+  const dkA='a'+pos.map(p=>p.v).join(),anA=CHK.a!==dkA;CHK.a=dkA;
+  const dn=ps?`<svg class="dn${anA?' dna':''}" viewBox="0 0 100 100" width="118" height="118" style="transform:rotate(-90deg);flex:none">${pos.filter(p=>p.v).map(p=>{const l=p.v/ps*CCc,o=-cu;cu+=l;return `<circle style="${dnS(-o/CCc,l/CCc)}" cx="50" cy="50" r="36" fill="none" stroke="${p.c}" stroke-width="16" stroke-dasharray="${l} ${CCc-l}" stroke-dashoffset="${o}"/>`}).join('')}</svg>`:`<svg viewBox="0 0 100 100" width="118" height="118" style="flex:none"><circle cx="50" cy="50" r="36" fill="none" stroke="var(--line)" stroke-width="16"/></svg>`;
   const lg=pos.map(p=>`<div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${p.c};margin-inline-end:6px"></i>${esc(p.n)} <b dir="ltr">${ps?Math.round(p.v/ps*100):0}%</b></div>`).join('');
   const gList=(S.sg||[]).map(g=>{
     const p=Math.min(100,g.saved/g.target*100);
@@ -785,7 +802,7 @@ function vSet(){
   <div class="sgt">بکاپ</div><div class="sg">${(()=>{const lb=localStorage.getItem('bd-lastbk'),old=!lb||(D(today())-D(lb))/864e5>7;return row('icl','cl','#3b82f6','ارسال بکاپ به Files / iCloud',(lb?'آخرین بکاپ: '+jd(lb):'هنوز بکاپ نگرفتی')+(old?' · ⏰ وقت بکاپ جدیده':''),ch)})()}${row('ex','⬇','#9ccc65','ذخیره‌ی بکاپ','خروجی فایل JSON',ch)}${row('im','⬆','#4dd0e1','بازیابی از فایل','جایگزینی با فایل بکاپ',ch)}</div>
   <div class="sgt">ورود و خروج اطلاعات</div><div class="sg">${row('csv','📊','#ffd21f','خروجی اکسل (CSV)','همه‌ی تراکنش‌ها با تاریخ شمسی',ch)}${row('imcsv','📊','#2fe6d3','وارد کردن از اکسل (CSV)','تاریخ، نوع، دسته، حساب، مبلغ، توضیح',ch)}${row('impc','📥','#ff9f43','وارد کردن بکاپ CANdo','اطلاعات اپ مالی قبلی را اضافه کن',ch)}</div>
   <div class="sgt">منطقه‌ی خطر</div><div class="sg">${row('wipe','🗑','#ff5c7a','پاک کردن همه‌ی اطلاعات','تراکنش‌ها، حساب‌ها، دسته‌ها و بودجه‌ها','','dng')}</div>
-  <div class="msg" id="msg" style="text-align:center"></div><div class="empty" style="font-size:12px;padding:10px">اطلاعات فقط روی همین دستگاه ذخیره می‌شود.<br>نسخه‌ی 2.2.1</div>`;
+  <div class="msg" id="msg" style="text-align:center"></div><div class="empty" style="font-size:12px;padding:10px">اطلاعات فقط روی همین دستگاه ذخیره می‌شود.<br>نسخه‌ی 2.3</div>`;
 }
 let _pv='home';
 function render(){
@@ -798,7 +815,7 @@ function render(){
   document.querySelectorAll('#tabs [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
   $('qk').style.display=view==='home'?'':'none';
   const bs=document.querySelector('#tabs [data-v=set]');if(bs)bs.classList.toggle('al',dueSoon()>0);
-  const fresh=_pv!==view;if(fresh){const o=TABO.indexOf(_pv),n=TABO.indexOf(view);$('view').style.setProperty('--dx',o<0||n<0?'0px':n>o?'-14px':'14px');_pv=view;$('view').classList.remove('pg');void $('view').offsetWidth;$('view').classList.add('pg')}else $('view').classList.remove('pg');numAnim(fresh);tabInd()
+  const fresh=_pv!==view;if(fresh){const o=TABO.indexOf(_pv),n=TABO.indexOf(view);$('view').style.setProperty('--dx',o<0||n<0?'0px':n>o?'-14px':'14px');_pv=view;$('view').classList.remove('pg');void $('view').offsetWidth;$('view').classList.add('pg')}else $('view').classList.remove('pg');numAnim(fresh);morph(fresh);tabInd()
 }
 $('tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(b){view=b.dataset.v;render();scrollTo(0,0)}};
 $('pv').onclick=()=>nav(-1);$('nx').onclick=()=>nav(1);
@@ -1126,8 +1143,8 @@ function hbCard(){const outs=S.cats.filter(c=>c.t==='out');if(!outs.length)retur
   return `<div class="lbl">هزینه‌ی عادت‌ها</div><div class="card hbc" style="--c:${c.c}"><div class="chips">${outs.map(k=>`<button class="chip${k.id===HBC?' on':''}" data-act="hbc" data-v="${k.id}">${k.e} ${esc(k.n)}</button>`).join('')}</div>${py?`<div class="hbv"><div><small>روزی</small><b>${f(pd)}</b></div><div><small>ماهی</small><b>${f(pd*30)}</b></div><div class="big"><small>سالی</small><b class="neg">${f(py)}</b></div></div><div class="hbh">اگه ${esc(c.n)} رو نصف کنی، سالی <b class="pos">${f(half)} ${S.u}</b> پس‌انداز می‌کنی.</div>${gl}<small class="hbn">بر اساس میانگین ${days} روز اخیر</small>`:`<div class="empty" style="font-size:12.5px">توی ۹۰ روز اخیر برای ${esc(c.n)} خرجی ثبت نشده.</div>`}</div>`}
 function vRep(){
   const r=rng(),T=inR(r),by={};let O=0;T.forEach(x=>{if(x.t==='out'){by[x.c]=(by[x.c]||0)+x.a;O+=x.a}});
-  const ent=Object.entries(by).sort((a,b)=>b[1]-a[1]),R=40,CC=2*Math.PI*R;let cum=0;
-  const donut=O?`<div style="display:flex;align-items:center;gap:14px"><svg viewBox="0 0 100 100" width="130" height="130" style="transform:rotate(-90deg);flex:none">${ent.map(([c,v])=>{const l=v/O*CC,o=-cum;cum+=l;return `<circle cx="50" cy="50" r="${R}" fill="none" stroke="${cat(c).c}" stroke-width="16" stroke-dasharray="${l} ${CC-l}" stroke-dashoffset="${o}"/>`}).join('')}</svg><div style="flex:1;font-size:12.5px;line-height:2">${ent.slice(0,6).map(([c,v])=>{const k=cat(c);return `<div><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${k.c};margin-inline-end:6px"></i>${k.e} ${esc(k.n)} <b>${Math.round(v/O*100)}%</b></div>`}).join('')}</div></div>`:'<div class="empty">هزینه‌ای در این بازه نیست</div>';
+  const ent=Object.entries(by).sort((a,b)=>b[1]-a[1]),R=40,CC=2*Math.PI*R,dkR='r'+ent.join(),anR=CHK.r!==dkR;CHK.r=dkR;let cum=0;
+  const donut=O?`<div style="display:flex;align-items:center;gap:14px"><svg class="dn${anR?' dna':''}" viewBox="0 0 100 100" width="130" height="130" style="transform:rotate(-90deg);flex:none">${ent.map(([c,v])=>{const l=v/O*CC,o=-cum;cum+=l;return `<circle style="${dnS(-o/CC,l/CC)}" cx="50" cy="50" r="${R}" fill="none" stroke="${cat(c).c}" stroke-width="16" stroke-dasharray="${l} ${CC-l}" stroke-dashoffset="${o}"/>`}).join('')}</svg><div style="flex:1;font-size:12.5px;line-height:2">${ent.slice(0,6).map(([c,v])=>{const k=cat(c);return `<div><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${k.c};margin-inline-end:6px"></i>${k.e} ${esc(k.n)} <b>${Math.round(v/O*100)}%</b></div>`}).join('')}</div></div>`:'<div class="empty">هزینه‌ای در این بازه نیست</div>';
   const a0=first(A),a1=add(first(add(a0,32)),-1),p1=add(a0,-1),p0=first(p1),mo=(x,z)=>{const s2={};S.tx.forEach(t=>{if(t.t==='out'&&t.d>=x&&t.d<=z)s2[t.c]=(s2[t.c]||0)+t.a});return s2},cu=mo(a0,a1),pr=mo(p0,p1),ck=[...new Set([...Object.keys(cu),...Object.keys(pr)])].sort((x,y)=>(cu[y]||0)-(cu[x]||0));
   const cmp=ck.length?ck.map(id=>{const k=cat(id),v=cu[id]||0,o=pr[id]||0,ch=o?Math.round((v-o)/o*100):null;return `<div class="row" style="--c:${k.c}"><i>${k.e}</i><span><b>${esc(k.n)}</b><small>ماه قبل: ${f(o)}</small></span><em class="${ch===null?'':ch>0?'neg':'pos'}">${f(v)}${ch===null?'':' · '+(ch>0?'▲':'▼')+Math.abs(ch)+'%'}</em></div>`}).join(''):'<div class="empty">داده‌ای نیست</div>';
   let f0=ys(A),Y={i:0,o:0},mx=null,mm=0,yc={};
@@ -1140,8 +1157,8 @@ function trendCard(){const outs=S.cats.filter(c=>c.t==='out');if(!outs.length)re
   const tot={};S.tx.forEach(x=>{if(x.t==='out'&&x.d>=ms[0])tot[x.c]=(tot[x.c]||0)+x.a});
   if(!TRC||!outs.some(c=>c.id===TRC))TRC=(Object.entries(tot).sort((a,b)=>b[1]-a[1])[0]||[outs[0].id])[0];
   const c=cat(TRC),vals=ms.map(m0=>{const m1=first(add(m0,32));return S.tx.reduce((s,x)=>s+(x.t==='out'&&x.c===TRC&&x.d>=m0&&x.d<m1?x.a:0),0)}),mx=Math.max(1,...vals);
-  const W=320,H=170,bw=W/6,y=v=>140-v/mx*110,pts=vals.map((v,i)=>`${W-(i+.5)*bw},${y(v)}`).join(' ');
-  const svg=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;margin-top:10px">${vals.map((v,i)=>{const x=W-(i+1)*bw+bw*.2;return `<rect x="${x}" y="${y(v)}" width="${bw*.6}" height="${140-y(v)}" rx="6" fill="${c.c}" opacity="${i===5?1:.55}"/><text x="${x+bw*.3}" y="${y(v)-6}" text-anchor="middle" font-size="10" fill="var(--txt)">${v?cp(v):''}</text><text x="${x+bw*.3}" y="160" text-anchor="middle" font-size="10" fill="var(--mute)">${MN[jp(ms[i])[1]-1]}</text>`}).join('')}<polyline points="${pts}" fill="none" stroke="var(--txt)" stroke-width="1.5" stroke-opacity=".5"/></svg>`;
+  const tk='t'+TRC+vals.join(),anT=CHK.t!==tk;CHK.t=tk;const W=320,H=170,bw=W/6,y=v=>140-v/mx*110,pts=vals.map((v,i)=>`${W-(i+.5)*bw},${y(v)}`).join(' ');
+  const svg=`<svg class="${anT?'cba':''}" viewBox="0 0 ${W} ${H}" width="100%" style="display:block;margin-top:10px">${vals.map((v,i)=>{const x=W-(i+1)*bw+bw*.2;return `<rect class="cb" style="animation-delay:${i*60}ms" x="${x}" y="${y(v)}" width="${bw*.6}" height="${140-y(v)}" rx="6" fill="${c.c}" opacity="${i===5?1:.55}"/><text x="${x+bw*.3}" y="${y(v)-6}" text-anchor="middle" font-size="10" fill="var(--txt)" class="cv">${v?cp(v):''}</text><text x="${x+bw*.3}" y="160" text-anchor="middle" font-size="10" fill="var(--mute)">${MN[jp(ms[i])[1]-1]}</text>`}).join('')}<polyline class="tl" pathLength="1" points="${pts}" fill="none" stroke="var(--txt)" stroke-width="1.5" stroke-opacity=".5"/></svg>`;
   const sum=vals.reduce((a,b)=>a+b,0);
   return `<div class="lbl">روند ۶ ماه اخیر</div><div class="card"><div class="chips">${outs.map(k=>`<button class="chip${k.id===TRC?' on':''}" data-act="trc" data-v="${k.id}">${k.e} ${esc(k.n)}</button>`).join('')}</div>${svg}<div style="font-size:12.5px;color:var(--mute);margin-top:4px">میانگین ماهانه: <b>${f(sum/6)}</b> ${S.u}</div></div>`}
 function tagRep(){const T=inR(rng(),1).filter(x=>x.t==='out'),m={};let tot=0;T.forEach(x=>{tot+=x.a;tagsOf(x.n).forEach(g=>{m[g]=m[g]||{a:0,n:0};m[g].a+=x.a;m[g].n++})});const e=Object.entries(m).sort((a,b)=>b[1].a-a[1].a);
