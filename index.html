@@ -863,7 +863,7 @@ function vSet(){
   <div class="sgt">بکاپ</div><div class="sg">${(()=>{const lb=localStorage.getItem('bd-lastbk'),old=!lb||(D(today())-D(lb))/864e5>7;return row('icl','cl','#3b82f6','ارسال بکاپ به Files / iCloud',(lb?'آخرین بکاپ: '+jd(lb):'هنوز بکاپ نگرفتی')+(old?' · ⏰ وقت بکاپ جدیده':''),ch)})()}${row('ex','⬇','#9ccc65','ذخیره‌ی بکاپ','خروجی فایل JSON',ch)}${row('im','⬆','#4dd0e1','بازیابی از فایل','جایگزینی با فایل بکاپ',ch)}</div>
   <div class="sgt">ورود و خروج اطلاعات</div><div class="sg">${row('csv','📊','#ffd21f','خروجی اکسل (CSV)','همه‌ی تراکنش‌ها با تاریخ شمسی',ch)}${row('imcsv','📊','#2fe6d3','وارد کردن از اکسل (CSV)','تاریخ، نوع، دسته، حساب، مبلغ، توضیح',ch)}${row('impc','📥','#ff9f43','وارد کردن بکاپ CANdo','اطلاعات اپ مالی قبلی را اضافه کن',ch)}</div>
   <div class="sgt">منطقه‌ی خطر</div><div class="sg">${row('wipe','🗑','#ff5c7a','پاک کردن همه‌ی اطلاعات','تراکنش‌ها، حساب‌ها، دسته‌ها و بودجه‌ها','','dng')}</div>
-  <div class="msg" id="msg" style="text-align:center"></div><div class="empty" style="font-size:12px;padding:10px">اطلاعات فقط روی همین دستگاه ذخیره می‌شود.<br>نسخه‌ی 2.4</div>`;
+  <div class="msg" id="msg" style="text-align:center"></div><div class="empty" style="font-size:12px;padding:10px">اطلاعات فقط روی همین دستگاه ذخیره می‌شود.<br>نسخه‌ی 2.4.1</div>`;
 }
 let _pv='home';
 function render(){
@@ -990,7 +990,7 @@ function smT(x){$('smi').style.display=x?'none':'';$('sma').style.display=x?'':'
 function siriOpen(){const u=location.href.split(/[?#]/)[0]+'?add=';$('sru').value=u;$('srbg').classList.add('open')}
 function urlAdd(){let t=null,fs=false;try{const P_=new URLSearchParams(location.search),sq=P_.get('sms');if(sq){fs=true}const q=sq||P_.get('add');const h=location.hash.match(/^#add=(.*)$/);t=q||(h?decodeURIComponent(h[1]):null)}catch(e){}if(!t||!t.trim())return;
   try{history.replaceState(null,'',location.href.split(/[?#]/)[0])}catch(e){}
-  const sm=fs||t.length>25&&/برداشت|واریز|مانده|موجودی|ریال|بانک/.test(t),r=sm?(parseSms(t)||parseQ(t)):parseQ(t);
+  const sm=fs||isSms(t),r=sm?(parseSms(t)||parseQ(t)):parseQ(t);
   if(!r){$('qbg').classList.add('open');$('qi').value=t;$('qm').textContent='مبلغ پیدا نشد؛ متن را اصلاح کن.';return}openAdd(r.id,r);if(r.sms)$('ah').textContent=f(r.a)+' '+S.u+' · از پیامک؛ قبل از ذخیره بررسی کن'}
 function dl(c,n,ty){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:ty}));a.download=n;document.body.appendChild(a);a.click();a.remove()}
 const RESTORE_COLS=[['tx','tx'],['acc','accs'],['cat','cats'],['sg','sg'],['rec','rec'],['dbt','dbt']];
@@ -1085,22 +1085,36 @@ function parseQ(t){t=nd(t);const m=t.match(/([\d.,]+)\s*(میلیون|هزار|k
 function catFor(t,isIn){let c=S.cats.slice().sort((x,y)=>y.n.length-x.n.length).find(c=>t.includes(c.n)&&c.n!=='سایر'&&c.t===(isIn?'in':'out'));
   if(!c){const k=KW.find(([n,r])=>r.test(t)&&S.cats.some(c=>c.n===n&&c.t===(isIn?'in':'out')));if(k)c=S.cats.find(c=>c.n===k[0]&&c.t===(isIn?'in':'out'))}
   return c||S.cats.find(c=>c.n==='سایر'&&c.t===(isIn?'in':'out'))||S.cats.find(c=>c.t===(isIn?'in':'out'))}
-function parseSms(t0){let t=nd(t0);const rial=/ریال|IRR/i.test(t),toman=/تومان/.test(t);
-  let dm=t.match(/(\d{2,4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/),d=null;
+const arN=s=>String(s).replace(/ي|ى/g,'ی').replace(/ك/g,'ک').replace(/[\u200c\u200f\u200e\u202a-\u202e]/g,m=>m==='\u200c'?'\u200c':' ');
+const SMSRE=/برداشت|واریز|مانده|موجودی|ریال|بانک|خرید|انتقال|کارت|حساب|تراکنش|پرداخت/;
+const isSms=t=>{t=arN(nd(t));return t.length>25&&SMSRE.test(t)||(/\n/.test(t)&&/برداشت|واریز|مانده|موجودی/.test(t))};
+const SMN=['فروردین','اردیبهشت','خرداد','تیر','مرداد','امرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+function parseSms(t0){let t=arN(nd(t0)).replace(/\r/g,'');const rial=/ریال|IRR|rial/i.test(t),toman=/تومان|toman/i.test(t);
+  let d=null;const ty=jp(today())[0];
+  let dm=t.match(/(\d{2,4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})(?!\d)/);
   if(dm){let y=+dm[1],mo=+dm[2],dd=+dm[3];if(y<100)y+=1400;if(mo>=1&&mo<=12&&dd>=1&&dd<=31){if(y>=1300&&y<1500)d=j2i(y,mo,dd);else if(y>1900)d=y+'-'+String(mo).padStart(2,'0')+'-'+String(dd).padStart(2,'0')}}
-  let b=t.replace(/(\d{2,4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/g,' ').replace(/\d{1,2}:\d{2}(:\d{2})?/g,' ');
-  b=b.split(/مانده|موجودی|Balance/i)[0];
-  const lab=b.match(/(?:مبلغ|برداشت|واریز|خرید|پرداخت|کاهش|افزایش|انتقال)\s*[:：]?\s*[+\-]?\s*([\d,]{3,})/);
-  let raw=lab?lab[1]:null;
-  if(!raw){const ns=(b.match(/[\d][\d,]*/g)||[]).filter(x=>{const dg=x.replace(/,/g,'').length;return dg>=4&&dg<=12});raw=ns[0]||null}
-if(!raw)return null;let a=num(raw);if(!a)return null;
-  if(S.u==='تومان'&&!toman&&(rial||!toman))a=a/10;else if(S.u==='ریال'&&toman&&!rial)a=a*10;a=Math.round(a);if(!a)return null;
-  const io=/واریز|افزایش|دریافت|بستانکار/.exec(t),oo=/برداشت|خرید|پرداخت|کاهش|بدهکار|کارمزد|قبض/.exec(t);let isIn;
-  if(io&&!oo)isIn=true;else if(oo&&!io)isIn=false;else if(io&&oo)isIn=io.index<oo.index;else isIn=/[+]\s*[\d]/.test(t0);
-  const c=catFor(t,isIn);if(!c)return null;const ac=S.accs.find(x=>t.includes(x.n));
+  if(!d){const mn=t.match(new RegExp('(\\d{1,2})\\s*('+SMN.join('|')+')(?:\\s*(\\d{2,4}))?'));if(mn){let mi=SMN.indexOf(mn[2]);if(mi>=5)mi--;let y=mn[3]?+mn[3]:ty;if(y<100)y+=1400;const dd=+mn[1];if(dd>=1&&dd<=31&&y>1300&&y<1500)d=j2i(y,mi+1,dd)}}
+  if(!d){const md=t.match(/(?:^|[^\d\/])(\d{1,2})\/(\d{1,2})(?![\/\d])/);if(md){const mo=+md[1],dd=+md[2];if(mo>=1&&mo<=12&&dd>=1&&dd<=31){let y=ty;const c=j2i(y,mo,dd);d=c>today()?j2i(y-1,mo,dd):c}}}
+  if(!d){const m4=t.match(/(?:^|\D)(\d{2})(\d{2})-\d{1,2}:\d{2}/);if(m4){const mo=+m4[1],dd=+m4[2];if(mo>=1&&mo<=12&&dd>=1&&dd<=31){const c=j2i(ty,mo,dd);d=c>today()?j2i(ty-1,mo,dd):c}}}
+  if(d&&d>today())d=null;
+  let b=t.replace(/(\d{2,4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})(?!\d)/g,' ').replace(/\d{1,2}:\d{2}(:\d{2})?/g,' ').replace(/\b\d{4}-(?=\s)/g,' ');
+  const cut=b.search(/مانده|موجودی|Balance|Bal\b/i);if(cut>0)b=b.slice(0,cut);
+  const cands=[],re=/([+\-]?)[ \t]*(\d{1,3}(?:[,.]\d{3})+|\d{4,12})([ \t]*[+\-](?![ \t]*\d))?/g;let m;
+  while((m=re.exec(b))){let raw=m[2],v=/^\d{1,3}(\.\d{3})+$/.test(raw)?+raw.replace(/\./g,''):num(raw);if(!v)continue;
+    const pre=b.slice(Math.max(0,m.index-18),m.index),post=b.slice(m.index+m[0].length,m.index+m[0].length+8);let sc=0;
+    if(/[*×xX#]\s*$/.test(pre)||/^\s*[*×xX#]/.test(post))continue;
+    if(/(حساب|کارت|شماره|ش\.?\s?ح|شبا|کد|پیگیری|مرجع|ترمینال|پایانه|سند|رهگیری|سریال|پذیرنده|شناسه|تلفن|موبایل)\s*[:：]?\s*(از|به)?\s*[:：]?\s*$/.test(pre))sc-=10;
+    if(/(مبلغ|برداشت|واریز|خرید|پرداخت|کاهش|افزایش|انتقال|دریافت|بدهکار|بستانکار)\s*[:：]?\s*$/.test(pre))sc+=6;
+    if(/[,.]/.test(raw))sc+=3;if(m[1]||m[3])sc+=3;if(/^\s*(ریال|تومان|IRR)/i.test(post))sc+=4;if(raw.replace(/\D/g,'').length>=10&&!/[,.]/.test(raw))sc-=4;
+    cands.push({v,sc,i:m.index,sign:(m[1]||m[3]||'').trim()})}
+  if(!cands.length)return null;cands.sort((p,q)=>q.sc-p.sc||p.i-q.i);const best=cands[0];if(best.sc<-5)return null;
+  let a=best.v;if(S.u==='تومان'&&!toman)a=a/10;else if(S.u==='ریال'&&toman&&!rial)a=a*10;a=Math.round(a);if(!a)return null;
+  const io=/واریز|افزایش|دریافت|بستانکار|انتقال به حساب شما|سود/.exec(t),oo=/برداشت|خرید|پرداخت|کاهش|بدهکار|کارمزد|قبض|انتقال از/.exec(t);let isIn;
+  if(best.sign)isIn=best.sign==='+';else if(io&&!oo)isIn=true;else if(oo&&!io)isIn=false;else if(io&&oo)isIn=io.index<oo.index;else isIn=false;
+  const c=catFor(t,isIn)||S.cats.find(x=>x.t===(isIn?'in':'out'));if(!c)return null;const ac=S.accs.find(x=>x.n&&t.includes(arN(x.n)));
   return{a,id:c.id,n:'پیامک بانک',d,ac:ac&&ac.id,sms:1}}
 $('qk').onclick=()=>{$('qi').value='';$('qm').textContent='مبلغ و یه کلمه‌ی دسته بنویس؛ مثل «دیروز تاکسی 80 هزار با کارت». متن پیامک بانک هم قبوله؛ مبلغ و تاریخ و نوع رو خودم پر می‌کنم.';fqR();$('qbg').classList.add('open');setTimeout(()=>{if(!FQ.length)$('qi').focus()},60)};
-$('qs').onclick=()=>{const t=$('qi').value,sm=t.length>25&&/برداشت|واریز|مانده|موجودی|ریال|بانک/.test(t),r=sm?parseSms(t):parseQ(t);if(!r){$('qm').textContent=sm?'مبلغ را از پیامک پیدا نکردم. مبلغ را دستی بنویس.':'مبلغ پیدا نشد. مثلاً «ناهار 150 هزار» بنویس.';return}$('qbg').classList.remove('open');openAdd(r.id,r);if(r.sms)$('ah').textContent=f(r.a)+' '+S.u+' · از پیامک؛ قبل از ذخیره بررسی کن'};
+$('qs').onclick=()=>{const t=$('qi').value,sm=isSms(t),r=sm?(parseSms(t)||parseQ(t)):parseQ(t);if(!r){$('qm').textContent=sm?'مبلغ را از پیامک پیدا نکردم. مبلغ را دستی بنویس.':'مبلغ پیدا نشد. مثلاً «ناهار 150 هزار» بنویس.';return}$('qbg').classList.remove('open');openAdd(r.id,r);if(r.sms)$('ah').textContent=f(r.a)+' '+S.u+' · از پیامک؛ قبل از ذخیره بررسی کن'};
 $('qpaste').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(t&&t.trim()){$('qi').value=t.trim();$('qm').textContent='متن چسبانده شد؛ «ادامه» را بزن.'}else $('qm').textContent='کلیپ‌بورد خالی است.'}catch(e){$('qm').textContent='دسترسی به کلیپ‌بورد ممکن نشد؛ متن را دستی بچسبان.'}};
 $('qi').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('qs').click()}};
 $('qx').onclick=()=>$('qbg').classList.remove('open');
