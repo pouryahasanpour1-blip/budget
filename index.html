@@ -423,6 +423,23 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .fvr .mini{width:30px;height:30px;font-size:13px}.fvr .mini[disabled]{opacity:.3}.fvr span{min-width:0}.fvr span b,.fvr span small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
 .fvf input{background:var(--c2)!important;border-radius:14px}
 .fvf #fvc .chip.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,var(--card))}
+/* v2.2 chart motion */
+@keyframes cbIn{from{transform:scaleY(0)}}
+@keyframes cfIn{from{opacity:0}}
+@keyframes wvDraw{from{stroke-dashoffset:1}}
+@keyframes dtIn{from{transform:scale(0)}}
+@keyframes puls{0%{transform:scale(1);opacity:.45}70%,100%{transform:scale(2.8);opacity:0}}
+.cba rect.cb{transform-box:fill-box;transform-origin:50% 100%;animation:cbIn .6s var(--e-out) backwards}
+.cba rect.cb.ng{transform-origin:50% 0}
+.cba text.cv{animation:cfIn .35s ease-out .35s backwards}
+.cba .avg{animation:cfIn .4s ease-out .5s backwards}
+.wva .ln{stroke-dasharray:1;animation:wvDraw 1.1s var(--e-out) backwards}
+.wv .ln{stroke-dasharray:1 0}
+.wva .ar{animation:cfIn .7s ease-out .3s backwards}
+.wv .dt,.wv .pu{transform-box:fill-box;transform-origin:center}
+.wva .dt{animation:dtIn .45s var(--e-pop) .9s backwards}
+.wv .pu{animation:puls 2.4s ease-out 1.3s infinite}
+@media (prefers-reduced-motion:reduce){.wv .pu{display:none}}
 /* v2.1 motion */
 @property --bp{syntax:'<percentage>';inherits:true;initial-value:0%}
 :root{--e-out:cubic-bezier(.22,1,.36,1);--e-pop:cubic-bezier(.34,1.36,.64,1)}
@@ -594,35 +611,45 @@ function buckets(sh){sh=sh||0;const t=today(),b=[];
   for(let i=0;i<6;i++){const j=jp(f);b.unshift({a:f,z:add(first(add(f,32)),-1),l:MN[j[1]-1],full:MN[j[1]-1]+' '+j[0]});f=first(add(f,-1))}return b}
 function chartCard(){const B=buckets(),n=B.length,vals=B.map(b=>{let I=0,O=0;S.tx.forEach(x=>{if(x.t!=='tr'&&x.d>=b.a&&x.d<=b.z)x.t==='in'?I+=x.a:O+=x.a});return CM==='in'?I:CM==='out'?O:I-O});
   const tot=vals.reduce((a,b)=>a+b,0),mx=Math.max(0,...vals),mn=Math.min(0,...vals),r=mx-mn||1,H=110,T=14,W=320,bw=W/n,y=v=>T+(mx-v)/r*H,z=y(0);
+  const ck='h'+CM+CR+vals.join(),an=CHK.h!==ck;CHK.h=ck;
+  if(CM==='net')return waveCard(B,vals,an);
   let g=`<line x1="0" x2="${W}" y1="${z}" y2="${z}" stroke="var(--line)"/>`;
   vals.forEach((v,i)=>{const x=(n-1-i)*bw+bw*.2,h=Math.abs(y(v)-z),yy=v>=0?y(v):z,col=CM==='in'?'var(--pos)':CM==='out'?'var(--neg)':(v>=0?'var(--pos)':'var(--neg)');
-    g+=`<rect x="${x}" y="${yy}" width="${bw*.6}" height="${v?Math.max(h,2):0}" rx="${Math.min(5,bw*.3)}" fill="${col}"/>`;
-    if(n<=7&&v)g+=`<text x="${x+bw*.3}" y="${v>=0?yy-3:yy+h+10}" text-anchor="middle" font-size="9" fill="var(--mute)">${cp(v)}</text>`;
+    g+=`<rect class="cb${v<0?' ng':''}" style="animation-delay:${Math.round(i*Math.min(40,320/n))}ms" x="${x}" y="${yy}" width="${bw*.6}" height="${v?Math.max(h,2):0}" rx="${Math.min(5,bw*.3)}" fill="${col}"/>`;
+    if(n<=7&&v)g+=`<text class="cv" x="${x+bw*.3}" y="${v>=0?yy-3:yy+h+10}" text-anchor="middle" font-size="9" fill="var(--mute)">${cp(v)}</text>`;
     if(n<=7||i%5===0||i===n-1)g+=`<text x="${x+bw*.3}" y="${T+H+22}" text-anchor="middle" font-size="9.5" fill="var(--mute)">${B[i].l}</text>`});
   const ch=(a,arr,cur)=>`<div class="chips" style="margin-bottom:10px">${arr.map(([v,x])=>`<button class="chip${cur===v?' on':''}" data-act="${a}" data-v="${v}">${x}</button>`).join('')}</div>`;
-  return `<div class="card">${ch('cmet',[['out','هزینه'],['in','درآمد'],['net','مانده']],CM)}${ch('crng',[['w','هفته گذشته'],['m','ماه گذشته'],['6','6 ماه گذشته']],CR)}<div style="font-size:13px;color:var(--mute);margin-bottom:6px">${{out:'مجموع هزینه',in:'مجموع درآمد',net:'مجموع مانده'}[CM]}: <b style="color:var(--txt)">${f(tot)} ${S.u}</b></div><svg viewBox="0 0 ${W} ${T+H+30}" style="width:100%;height:auto">${g}</svg></div>`}
+  return `<div class="card">${ch('cmet',[['out','هزینه'],['in','درآمد'],['net','مانده']],CM)}${ch('crng',[['w','هفته گذشته'],['m','ماه گذشته'],['6','6 ماه گذشته']],CR)}<div style="font-size:13px;color:var(--mute);margin-bottom:6px">${{out:'مجموع هزینه',in:'مجموع درآمد',net:'مجموع مانده'}[CM]}: <b style="color:var(--txt)">${f(tot)} ${S.u}</b></div><svg class="${an?'cba':''}" viewBox="0 0 ${W} ${T+H+30}" style="width:100%;height:auto">${g}</svg></div>`}
+let CHK={};
+function waveCard(B,vals,an){const n=B.length,cum=[];vals.reduce((a,v,i)=>(cum[i]=a+v),0);const tot=cum[n-1]||0,mx=Math.max(0,...cum),mn=Math.min(0,...cum),r=mx-mn||1,H=110,T=16,W=320,P=10,y=v=>T+(mx-v)/r*H,z=y(0),xs=i=>n<2?W/2:P+(n-1-i)*(W-2*P)/(n-1),pts=cum.map((v,i)=>[xs(i),y(v)]),col=tot>=0?'var(--pos)':'var(--neg)';
+  let d=`M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;for(let i=0;i<n-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2,k=6;d+=` C${(p1[0]+(p2[0]-p0[0])/k).toFixed(1)} ${(p1[1]+(p2[1]-p0[1])/k).toFixed(1)},${(p2[0]-(p3[0]-p1[0])/k).toFixed(1)} ${(p2[1]-(p3[1]-p1[1])/k).toFixed(1)},${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`}
+  const L=pts[n-1];let g=`<defs><linearGradient id="wvg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${col};stop-opacity:.35"/><stop offset="1" style="stop-color:${col};stop-opacity:0"/></linearGradient></defs><line x1="0" x2="${W}" y1="${z}" y2="${z}" stroke="var(--line)" stroke-dasharray="3 4"/>`;
+  g+=`<path class="ar" d="${d} L${L[0].toFixed(1)} ${T+H} L${pts[0][0].toFixed(1)} ${T+H}Z" fill="url(#wvg)"/><path class="ln" pathLength="1" d="${d}" fill="none" stroke="${col}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+  g+=`<circle class="pu" cx="${L[0]}" cy="${L[1]}" r="5" fill="${col}"/><circle class="dt" cx="${L[0]}" cy="${L[1]}" r="5" fill="${col}" stroke="var(--card)" stroke-width="2.5"/>`;
+  B.forEach((b,i)=>{if(n<=7||i%5===0||i===n-1)g+=`<text x="${xs(i)}" y="${T+H+20}" text-anchor="middle" font-size="9.5" fill="var(--mute)">${b.l}</text>`});
+  return `<div class="card">${chR('cmet',[['out','هزینه'],['in','درآمد'],['net','مانده']],CM)}${chR('crng',[['w','هفته گذشته'],['m','ماه گذشته'],['6','6 ماه گذشته']],CR)}<div style="font-size:13px;color:var(--mute);margin-bottom:6px">مانده‌ی این بازه: <b style="color:var(--txt)">${f(tot)} ${S.u}</b></div><svg class="wv${an?' wva':''}" viewBox="0 0 ${W} ${T+H+28}" style="width:100%;height:auto;overflow:visible">${g}</svg></div>`}
 const chR=(a,arr,cur)=>`<div class="chips" style="margin-bottom:10px">${arr.map(([v,x])=>`<button class="chip${cur===v?' on':''}" data-act="${a}" data-v="${v}">${x}</button>`).join('')}</div>`;
 let CS=null,BR=null;
 const nice=v=>{if(v<=0)return 1;const p=Math.pow(10,Math.floor(Math.log10(v)));for(const m of [1,2,2.5,5,10])if(m*p>=v)return m*p;return 10*p};
 function chartBoth(){
   const B=buckets(),n=B.length,sum=bs=>{const I=[],O=[];bs.forEach(b=>{let i=0,o=0;S.tx.forEach(x=>{if(x.t!=='tr'&&x.d>=b.a&&x.d<=b.z)x.t==='in'?i+=x.a:o+=x.a});I.push(i);O.push(o)});return[I,O]},add0=a=>a.reduce((x,y)=>x+y,0);
-  const[I,O]=sum(B),[PI,PO]=sum(buckets(1)),tI=add0(I),tO=add0(O),pI=add0(PI),pO=add0(PO);
+  const[I,O]=sum(B),ckb='b'+CR+I.join()+'|'+O.join(),an=CHK.b!==ckb;CHK.b=ckb;const[PI,PO]=sum(buckets(1)),tI=add0(I),tO=add0(O),pI=add0(PI),pO=add0(PO);
   if(CS!=null&&CS>=n)CS=null;BR=CS!=null?B[CS]:null;
   const mx=nice(Math.max(1,...I,...O)),W=340,L=36,PW=W-L-6,bw=PW/n,H=118,T=16,by=T+H,w=Math.max(2.5,Math.min(14,bw*.34)),yv=v=>by-v/mx*H;
   let g='<defs><linearGradient id="gi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--pos)"/><stop offset="1" style="stop-color:var(--pos);stop-opacity:.4"/></linearGradient><linearGradient id="go" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--neg)"/><stop offset="1" style="stop-color:var(--neg);stop-opacity:.4"/></linearGradient></defs>';
   [0,.5,1].forEach(k=>{const y=yv(mx*k);g+=`<line x1="${L}" x2="${W-6}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-dasharray="${k?'3 4':'0'}"/><text x="${L-5}" y="${y+3}" text-anchor="end" font-size="8.5" fill="var(--mute)">${k?cp(mx*k):'0'}</text>`});
   B.forEach((b,i)=>{const cx=L+(n-1-i)*bw+bw/2,sel=i===CS;
     if(sel)g+=`<rect x="${cx-bw/2+1}" y="${T-6}" width="${bw-2}" height="${H+30}" rx="8" fill="var(--c2)"/>`;
-    [[I[i],'url(#gi)',cx-w-1],[O[i],'url(#go)',cx+1]].forEach(([v,c,x])=>{const h=v/mx*H;if(v)g+=`<rect x="${x}" y="${by-h}" width="${w}" height="${Math.max(h,2)}" rx="${Math.min(4,w/2)}" fill="${c}"/>`});
-    if(n<=7)[[I[i],cx-w/2-1],[O[i],cx+w/2+1]].forEach(([v,x])=>{if(v&&v>=mx*.06)g+=`<text x="${x}" y="${Math.max(yv(v)-3,9)}" text-anchor="middle" font-size="7.5" fill="var(--mute)">${cp(v)}</text>`});
+    [[I[i],'url(#gi)',cx-w-1],[O[i],'url(#go)',cx+1]].forEach(([v,c,x])=>{const h=v/mx*H;if(v)g+=`<rect class="cb" style="animation-delay:${Math.round((n-1-i)*Math.min(40,320/n))}ms" x="${x}" y="${by-h}" width="${w}" height="${Math.max(h,2)}" rx="${Math.min(4,w/2)}" fill="${c}"/>`});
+    if(n<=7)[[I[i],cx-w/2-1],[O[i],cx+w/2+1]].forEach(([v,x])=>{if(v&&v>=mx*.06)g+=`<text class="cv" x="${x}" y="${Math.max(yv(v)-3,9)}" text-anchor="middle" font-size="7.5" fill="var(--mute)">${cp(v)}</text>`});
     if(n<=7||i%5===0||i===n-1)g+=`<text x="${cx}" y="${by+15}" text-anchor="middle" font-size="9.5" fill="${sel?'var(--txt)':'var(--mute)'}" font-weight="${sel?700:400}">${b.l}</text>`;
 g+=`<rect data-act="bsel" data-i="${i}" x="${cx-bw/2}" y="${T-6}" width="${bw}" height="${H+36}" fill="transparent"/>`});
-  if(tO)g+=`<line x1="${L}" x2="${W-6}" y1="${yv(tO/n)}" y2="${yv(tO/n)}" stroke="var(--neg)" stroke-width="1" stroke-dasharray="5 4" opacity=".7"/>`;
+  if(tO)g+=`<line x1="${L}" x2="${W-6}" y1="${yv(tO/n)}" y2="${yv(tO/n)}" stroke="var(--neg)" stroke-width="1" stroke-dasharray="5 4" opacity=".7" class="avg"/>`;
   const sm='display:block;font-size:10.5px;margin-top:2px;',dl=(c,p,up)=>{if(!p)return `<small style="${sm}color:var(--mute)">—</small>`;const pc=Math.round(Math.abs(c-p)/p*100);return pc?`<small style="${sm}color:${(c>p)===up?'var(--pos)':'var(--neg)'}">${c>p?'▲':'▼'} ${pc}%</small>`:`<small style="${sm}color:var(--mute)">● بدون تغییر</small>`};
   const pill=(t,v,cls,ex)=>`<div class="pl"><small style="display:block">${t}</small><b class="${cls} numf">${f(v)}</b>${ex}</div>`;
   const seg=`<div class="segc">${[['w','هفته گذشته'],['m','ماه گذشته'],['6','6 ماه گذشته']].map(([v,x])=>`<button class="${CR===v?'on':''}" data-act="crng" data-v="${v}">${x}</button>`).join('')}</div>`;
   const det=CS!=null?`<div class="det"><b>${B[CS].full}</b><span class="pos">درآمد ${f(I[CS])}</span><span class="neg">هزینه ${f(O[CS])}</span><span>مانده ${f(I[CS]-O[CS])}</span></div>`:'<div class="hint" style="margin:8px 0 0;font-size:12px;line-height:1.8">روی هر ستون بزن تا جزئیات و تراکنش‌های همان بازه را ببینی. خط‌چین قرمز میانگین هزینه است.</div>';
-  return `<div class="card">${seg}<div class="pls">${pill('درآمد',tI,'pos',dl(tI,pI,true))}${pill('هزینه',tO,'neg',dl(tO,pO,false))}${pill('مانده',tI-tO,tI>=tO?'pos':'neg',`<small style="${sm}color:var(--mute)">${tI?Math.round((tI-tO)/tI*100)+'% پس‌انداز':'—'}</small>`)}</div><svg viewBox="0 0 ${W} ${T+H+26}" style="width:100%;height:auto;margin-top:10px">${g}</svg>${det}</div>`}
+  return `<div class="card">${seg}<div class="pls">${pill('درآمد',tI,'pos',dl(tI,pI,true))}${pill('هزینه',tO,'neg',dl(tO,pO,false))}${pill('مانده',tI-tO,tI>=tO?'pos':'neg',`<small style="${sm}color:var(--mute)">${tI?Math.round((tI-tO)/tI*100)+'% پس‌انداز':'—'}</small>`)}</div><svg class="${an?'cba':''}" viewBox="0 0 ${W} ${T+H+26}" style="width:100%;height:auto;margin-top:10px">${g}</svg>${det}</div>`}
 let SP=0;
 function accBalances(){const bal={};S.accs.forEach(a=>bal[a.id]=a.b||0);S.tx.forEach(x=>{if(x.t==='tr'){if(x.ac in bal)bal[x.ac]-=x.a;if(x.to in bal)bal[x.to]+=x.a}else if(x.ac in bal)bal[x.ac]+=x.t==='in'?x.a:-x.a});return bal}
 function sumInit(){const c=$('sumx');if(!c)return;if(SP&&c.children[SP])c.children[SP].scrollIntoView({inline:'start',block:'nearest'});
@@ -649,7 +676,7 @@ function vHome(){
   const net=I-O,hb=(v,cls,ic,l,val,c)=>`<button data-act="cm" data-v="${v}" class="hi ${cls}${cOpen&&CM===v?' on':''}"><i><svg viewBox="0 0 24 24">${ic}</svg></i><div><small>${l}</small><b class="${c} numf">${f(val)}</b></div></button>`;
   const car=`<div class="hero"><button data-act="cm" data-v="net" class="hn${cOpen&&CM==='net'?' on':''}"><small>مانده</small><b class="${net<0?'neg ':''}numf">${f(net)} <em>${S.u}</em></b></button><div class="hio">${hb('in','in','<path d="M7 7l10 10"/><path d="M17 8v9H8"/>','درآمد',I,'pos')}${hb('out','out','<path d="M7 17L17 7"/><path d="M8 7h9v9"/>','هزینه',O,'neg')}</div></div>`;
   const tw=todayWidget();
-  return car+wkCard()+(cOpen?chartCard():'')+sec('out',O)+sec('in',I);
+  return car+wkCard()+(cOpen?chartCard():(CHK.h='',''))+sec('out',O)+sec('in',I);
 }
 function vAcc(){
   const bal={};S.accs.forEach(a=>bal[a.id]=a.b||0);S.tx.forEach(x=>{if(x.t==='tr'){if(x.ac in bal)bal[x.ac]-=x.a;if(x.to in bal)bal[x.to]+=x.a}else if(x.ac in bal)bal[x.ac]+=x.t==='in'?x.a:-x.a});
@@ -758,10 +785,11 @@ function vSet(){
   <div class="sgt">بکاپ</div><div class="sg">${(()=>{const lb=localStorage.getItem('bd-lastbk'),old=!lb||(D(today())-D(lb))/864e5>7;return row('icl','cl','#3b82f6','ارسال بکاپ به Files / iCloud',(lb?'آخرین بکاپ: '+jd(lb):'هنوز بکاپ نگرفتی')+(old?' · ⏰ وقت بکاپ جدیده':''),ch)})()}${row('ex','⬇','#9ccc65','ذخیره‌ی بکاپ','خروجی فایل JSON',ch)}${row('im','⬆','#4dd0e1','بازیابی از فایل','جایگزینی با فایل بکاپ',ch)}</div>
   <div class="sgt">ورود و خروج اطلاعات</div><div class="sg">${row('csv','📊','#ffd21f','خروجی اکسل (CSV)','همه‌ی تراکنش‌ها با تاریخ شمسی',ch)}${row('imcsv','📊','#2fe6d3','وارد کردن از اکسل (CSV)','تاریخ، نوع، دسته، حساب، مبلغ، توضیح',ch)}${row('impc','📥','#ff9f43','وارد کردن بکاپ CANdo','اطلاعات اپ مالی قبلی را اضافه کن',ch)}</div>
   <div class="sgt">منطقه‌ی خطر</div><div class="sg">${row('wipe','🗑','#ff5c7a','پاک کردن همه‌ی اطلاعات','تراکنش‌ها، حساب‌ها، دسته‌ها و بودجه‌ها','','dng')}</div>
-  <div class="msg" id="msg" style="text-align:center"></div><div class="empty" style="font-size:12px;padding:10px">اطلاعات فقط روی همین دستگاه ذخیره می‌شود.<br>نسخه‌ی 2.1</div>`;
+  <div class="msg" id="msg" style="text-align:center"></div><div class="empty" style="font-size:12px;padding:10px">اطلاعات فقط روی همین دستگاه ذخیره می‌شود.<br>نسخه‌ی 2.2</div>`;
 }
 let _pv='home';
 function render(){
+  if(_pv!==view)CHK={};
   const top=document.querySelector('.top');top.style.display=(view==='home'||view==='tx'||view==='acc')?'flex':'none';
   $('dl').textContent=label();$('md').value=S.mode;document.querySelectorAll('#seg [data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mode));
   $('view').style.setProperty('--is',{s:'42px',m:'52px',l:'64px'}[S.isz||'m']);
