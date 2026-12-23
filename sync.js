@@ -257,6 +257,21 @@ if(typeof v0==='function')window.vSet=function(){
   return h.includes(mk)?h.replace(mk,row+mk):h+row;
 };
 
+/* ---------- صندوق پیامک (Shortcuts → Supabase) ---------- */
+const K_TOK='bd-sms-tok';
+const rnd=()=>{const u=new Uint8Array(18);crypto.getRandomValues(u);return b2s(u).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+window.smsBox={
+  on:()=>!!auth&&cfgOk(),
+  conf:()=>({url:cfg().url,key:cfg().key}),
+  async token(force){
+    if(!force){const l=ls(K_TOK);if(l)return l;const g0=await api('/rest/v1/sms_tokens?select=token');if(!g0.ok)throw new Error(await errText(g0));const j=await g0.json();if(j[0]&&j[0].token){ls(K_TOK,j[0].token);return j[0].token}}
+    const t=rnd(),r=await api('/rest/v1/sms_tokens?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:auth.uid,token:t})});
+    if(!r.ok)throw new Error(await errText(r));ls(K_TOK,t);return t},
+  async list(){const r=await api('/rest/v1/sms_inbox?select=id,body,created_at&order=id.asc&limit=60');if(!r.ok)throw new Error(await errText(r));return r.json()},
+  async del(ids){if(!ids.length)return;const r=await api('/rest/v1/sms_inbox?id=in.('+ids.join(',')+')',{method:'DELETE'});if(!r.ok)throw new Error(await errText(r))},
+  async test(tok){const c=cfg();const r=await fetch(c.url+'/rest/v1/rpc/sms_push',{method:'POST',headers:{apikey:c.key,'Content-Type':'application/json'},body:JSON.stringify({t:tok,b:'بانک آزمایشی\nبرداشت: 1,250,000 ریال\nمانده: 9,000,000'})});if(!r.ok)throw new Error(await errText(r));return true}
+};
+
 snap();
 if(auth&&cfgOk())sync();
 if(typeof view!=='undefined'&&view==='set'&&typeof render==='function')render();
