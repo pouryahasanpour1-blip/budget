@@ -423,6 +423,63 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .fvr .mini{width:30px;height:30px;font-size:13px}.fvr .mini[disabled]{opacity:.3}.fvr span{min-width:0}.fvr span b,.fvr span small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
 .fvf input{background:var(--c2)!important;border-radius:14px}
 .fvf #fvc .chip.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,var(--card))}
+/* v2.1 motion */
+@property --bp{syntax:'<percentage>';inherits:true;initial-value:0%}
+:root{--e-out:cubic-bezier(.22,1,.36,1);--e-pop:cubic-bezier(.34,1.36,.64,1)}
+/* sheets: backdrop fade, slide up, slide down on close */
+@keyframes bgIn{from{background-color:transparent}}
+@keyframes bgOut{to{background-color:transparent}}
+@keyframes shIn{from{transform:translateY(100%)}}
+@keyframes shOut{to{transform:translateY(100%)}}
+.bg.open{animation:bgIn .3s var(--e-out)}
+.bg.open .sheet{animation:shIn .42s var(--e-out) backwards}
+.bg.closing{display:flex;pointer-events:none;animation:bgOut .28s var(--e-out) forwards}
+.bg.closing .sheet{animation:shOut .28s var(--e-out) forwards}
+.sheet.sdrag{animation:none!important;transition:none!important}
+@media (max-width:899px){.sheet{position:relative}.sheet::before{content:"";display:block;width:38px;height:5px;border-radius:5px;background:var(--line);margin:-8px auto 10px}}
+@media (min-width:900px){
+  @keyframes shIn{from{opacity:0;transform:scale(.96) translateY(8px)}}
+  @keyframes shOut{to{opacity:0;transform:scale(.98)}}
+  .bg.open .sheet{animation-duration:.3s}
+  .bg.closing,.bg.closing .sheet{animation-duration:.18s}
+}
+/* page change: directional slide with short stagger */
+@keyframes pgIn{from{opacity:0;transform:translate3d(var(--dx,0),6px,0)}}
+#view.pg>*{animation:pgIn .32s var(--e-out) backwards;animation-delay:calc(var(--i,6)*40ms)}
+#view.pg>:nth-child(1){--i:0}#view.pg>:nth-child(2){--i:1}#view.pg>:nth-child(3){--i:2}#view.pg>:nth-child(4){--i:3}#view.pg>:nth-child(5){--i:4}#view.pg>:nth-child(6){--i:5}
+/* bars grow on page entry */
+@keyframes barIn{from{width:0}}
+@keyframes bpIn{from{--bp:0%}}
+#view.pg .bar u,#view.pg .tgi>i>*{animation:barIn .7s var(--e-out) .12s backwards}
+#view.pg .tile[style*="--bp:"]::after{animation:bpIn .8s var(--e-out) .15s backwards}
+.tile[style*="--bp:"]::after{transition:--bp .5s var(--e-out)}
+/* numbers: pop on entry, roll on change */
+@keyframes tick{from{opacity:0;transform:translateY(5px);filter:blur(2px)}to{opacity:1;transform:none;filter:none}}
+.numf{animation:tick .4s var(--e-out) backwards}
+.nchg{font-variant-numeric:tabular-nums}
+/* tab bar: sliding pill */
+#tabs .tind{display:none}
+@media (max-width:1023px){
+  #tabs.ti .tind{display:block;position:absolute;top:0;left:0;border-radius:24px;background:var(--g);box-shadow:0 8px 18px -8px var(--y);pointer-events:none;z-index:0;transition:transform .34s var(--e-out),width .34s var(--e-out)}
+  #tabs.ti .tind.nt{transition:none}
+  #tabs.ti button{position:relative;z-index:1}
+  #tabs.ti button.on{background:none;box-shadow:none}
+  #tabs button svg{transition:transform .34s var(--e-pop)}
+}
+/* presses: quick in, soft release */
+.tile,.tile:not(.add),.tw,.hero button,.tcard,.jd,.top .nv button,#tabs button,.qk,.srow,.btn,.chip{transition-duration:.3s;transition-timing-function:var(--e-out)}
+.tile:active,.tw:active,.hero button:active,.tcard:active,.jd:active,.top .nv button:active,#tabs button:active,.qk:active,.srow:active,.btn:active,.chip:active{transition-duration:.08s}
+.qk{transition-property:transform,box-shadow}.qk:active{transform:scale(.92)}
+html .qk:active{scale:.92}
+.btn:active,.chip:active{transform:scale(.97)}
+.segc button{transition:background .25s var(--e-out),color .25s,box-shadow .25s}
+.dots i{transition:width .3s var(--e-out),background .3s}
+.tg i{transition:right .32s var(--e-pop),background .2s}
+.tg{transition:background .25s var(--e-out)}
+.swp>.row{transition:transform .28s var(--e-out)}
+.undo{transform:translate(-50%,16px) scale(.98);transition:opacity .2s var(--e-out),transform .2s var(--e-out)}
+.undo.open{transform:translate(-50%,0);transition-duration:.36s}
+.sh i svg{transition:transform .3s var(--e-out)}
 </style>
 </head>
 <body>
@@ -701,7 +758,7 @@ function vSet(){
   <div class="sgt">بکاپ</div><div class="sg">${(()=>{const lb=localStorage.getItem('bd-lastbk'),old=!lb||(D(today())-D(lb))/864e5>7;return row('icl','cl','#3b82f6','ارسال بکاپ به Files / iCloud',(lb?'آخرین بکاپ: '+jd(lb):'هنوز بکاپ نگرفتی')+(old?' · ⏰ وقت بکاپ جدیده':''),ch)})()}${row('ex','⬇','#9ccc65','ذخیره‌ی بکاپ','خروجی فایل JSON',ch)}${row('im','⬆','#4dd0e1','بازیابی از فایل','جایگزینی با فایل بکاپ',ch)}</div>
   <div class="sgt">ورود و خروج اطلاعات</div><div class="sg">${row('csv','📊','#ffd21f','خروجی اکسل (CSV)','همه‌ی تراکنش‌ها با تاریخ شمسی',ch)}${row('imcsv','📊','#2fe6d3','وارد کردن از اکسل (CSV)','تاریخ، نوع، دسته، حساب، مبلغ، توضیح',ch)}${row('impc','📥','#ff9f43','وارد کردن بکاپ CANdo','اطلاعات اپ مالی قبلی را اضافه کن',ch)}</div>
   <div class="sgt">منطقه‌ی خطر</div><div class="sg">${row('wipe','🗑','#ff5c7a','پاک کردن همه‌ی اطلاعات','تراکنش‌ها، حساب‌ها، دسته‌ها و بودجه‌ها','','dng')}</div>
-  <div class="msg" id="msg" style="text-align:center"></div><div class="empty" style="font-size:12px;padding:10px">اطلاعات فقط روی همین دستگاه ذخیره می‌شود.<br>نسخه‌ی 2.0</div>`;
+  <div class="msg" id="msg" style="text-align:center"></div><div class="empty" style="font-size:12px;padding:10px">اطلاعات فقط روی همین دستگاه ذخیره می‌شود.<br>نسخه‌ی 2.1</div>`;
 }
 let _pv='home';
 function render(){
@@ -713,7 +770,7 @@ function render(){
   document.querySelectorAll('#tabs [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
   $('qk').style.display=view==='home'?'':'none';
   const bs=document.querySelector('#tabs [data-v=set]');if(bs)bs.classList.toggle('al',dueSoon()>0);
-  if(_pv!==view){_pv=view;$('view').classList.remove('fade');void $('view').offsetWidth;$('view').classList.add('fade')}
+  const fresh=_pv!==view;if(fresh){const o=TABO.indexOf(_pv),n=TABO.indexOf(view);$('view').style.setProperty('--dx',o<0||n<0?'0px':n>o?'-14px':'14px');_pv=view;$('view').classList.remove('pg');void $('view').offsetWidth;$('view').classList.add('pg')}else $('view').classList.remove('pg');numAnim(fresh);tabInd()
 }
 $('tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(b){view=b.dataset.v;render();scrollTo(0,0)}};
 $('pv').onclick=()=>nav(-1);$('nx').onclick=()=>nav(1);
@@ -1318,6 +1375,25 @@ function checkDailyReminder(){
 setInterval(checkDailyReminder,5*60*1000);
 setTimeout(checkDailyReminder,3000);
 
+/* v2.1 motion */
+const TABO=[...document.querySelectorAll('#tabs [data-v]')].map(b=>b.dataset.v),RM=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,NUMV=new Map();
+function numAnim(fresh){$('view').querySelectorAll('.numf').forEach((el,i)=>{const tn=[...el.childNodes].find(n=>n.nodeType===3&&/\d/.test(n.nodeValue)),k=view+i;if(!tn)return;const m=tn.nodeValue.match(/-?[\d,]+/);if(!m)return;const nv=+m[0].replace(/,/g,''),ov=NUMV.get(k);NUMV.set(k,nv);if(fresh)return;el.classList.remove('numf');if(ov===undefined||ov===nv||RM())return;const pre=tn.nodeValue.slice(0,m.index),post=tn.nodeValue.slice(m.index+m[0].length),t0=performance.now(),d=Math.min(700,380+Math.log10(Math.abs(nv-ov)+1)*40);el.classList.add('nchg');const st=t=>{const p=Math.min(1,(t-t0)/d),e=1-Math.pow(1-p,4);tn.nodeValue=pre+f(ov+(nv-ov)*e)+post;if(p<1&&tn.isConnected)requestAnimationFrame(st);else el.classList.remove('nchg')};requestAnimationFrame(st)})}
+(()=>{const t=$('tabs'),i=document.createElement('i');i.className='tind nt';t.prepend(i);t.classList.add('ti')})();
+let _ti=0;
+function tabInd(){const t=$('tabs'),i=t.querySelector('.tind'),b=t.querySelector('button.on');if(!i||!b)return;i.style.width=b.offsetWidth+'px';i.style.height=b.offsetHeight+'px';i.style.transform=`translate(${b.offsetLeft}px,${b.offsetTop}px)`;if(!_ti){_ti=1;void i.offsetWidth;requestAnimationFrame(()=>i.classList.remove('nt'))}}
+addEventListener('resize',()=>{const i=document.querySelector('#tabs .tind');if(!i)return;i.classList.add('nt');tabInd();requestAnimationFrame(()=>requestAnimationFrame(()=>i.classList.remove('nt')))});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{const i=document.querySelector('#tabs .tind');if(i){i.classList.add('nt');tabInd();requestAnimationFrame(()=>requestAnimationFrame(()=>i.classList.remove('nt')))}});
+/* sheets: animate close, swipe down to dismiss */
+document.querySelectorAll('.bg').forEach(bg=>{
+  let tm=0;const sh=bg.querySelector('.sheet');
+  const done=()=>{clearTimeout(tm);bg.classList.remove('closing');if(sh){sh.style.transform='';sh.style.transition=''}};
+  new MutationObserver(ms=>{for(const m of ms){const was=(m.oldValue||'').split(/\s+/).includes('open'),is=bg.classList.contains('open');if(was&&!is&&!bg.classList.contains('closing')){if(RM()){done();continue}bg.classList.add('closing');clearTimeout(tm);tm=setTimeout(done,320)}else if(is&&bg.classList.contains('closing'))done()}}).observe(bg,{attributes:true,attributeFilter:['class'],attributeOldValue:true});
+  if(!sh)return;let y0=0,x0=0,dy=0,dr=0,ok=0,t0=0;
+  sh.addEventListener('touchstart',e=>{if(innerWidth>=900||e.touches.length>1)return;const tg=e.target;ok=sh.scrollTop<=0&&!tg.closest('input,textarea,select,[contenteditable],.swp,.mge,[draggable]');if(!ok)return;y0=e.touches[0].clientY;x0=e.touches[0].clientX;dy=0;dr=0;t0=performance.now()},{passive:true});
+  sh.addEventListener('touchmove',e=>{if(!ok)return;const y=e.touches[0].clientY-y0,x=e.touches[0].clientX-x0;if(!dr){if(Math.abs(y)<8&&Math.abs(x)<8)return;if(y<=0||Math.abs(x)>y||sh.scrollTop>0){ok=0;return}dr=1;sh.classList.add('sdrag')}e.preventDefault();dy=Math.max(0,y);sh.style.transform=`translateY(${dy}px)`},{passive:false});
+  sh.addEventListener('touchend',()=>{if(!dr){ok=0;return}ok=0;dr=0;sh.classList.remove('sdrag');const v=dy/Math.max(1,performance.now()-t0);if(dy>110||(v>.5&&dy>40)){bg.dispatchEvent(new MouseEvent('click',{bubbles:true}));if(bg.classList.contains('open')){sh.style.transition='transform .3s var(--e-out)';sh.style.transform=''}}else{sh.style.transition='transform .3s var(--e-out)';sh.style.transform='';setTimeout(()=>{if(!dr)sh.style.transition=''},320)}});
+  sh.addEventListener('touchcancel',()=>{if(dr){dr=0;ok=0;sh.classList.remove('sdrag');sh.style.transition='transform .3s var(--e-out)';sh.style.transform=''}});
+});
 genRec();render();
 if(!localStorage.getItem(LK))urlAdd();
 
