@@ -423,6 +423,63 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .fvr .mini{width:30px;height:30px;font-size:13px}.fvr .mini[disabled]{opacity:.3}.fvr span{min-width:0}.fvr span b,.fvr span small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
 .fvf input{background:var(--c2)!important;border-radius:14px}
 .fvf #fvc .chip.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,var(--card))}
+/* v2.4 add-transaction sheet */
+.ash{padding-top:14px}
+.ash .ahd{display:flex;align-items:center;gap:12px;margin:0 0 4px}
+.ash .ahd i{width:44px;height:44px;border-radius:14px;flex:none}
+.ash .aht{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.ash .aht h2{font-size:18px;line-height:1.5;color:var(--txt)!important;margin:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ash .aht small{font-size:12px;color:var(--neg);font-weight:600}.ash.isin .aht small{color:var(--pos)}
+.axb{width:40px;height:40px;border-radius:50%;background:var(--c2);display:grid;place-items:center;flex:none;color:var(--mute);transition:transform .25s var(--e-out),background .2s}
+.axb:active{transform:scale(.9);transition-duration:.08s}
+.axb svg,.adc svg,.rbox svg,.aswt svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ash .aamt{display:block;position:relative;background:none;box-shadow:none;border-radius:0;margin:6px -16px 0;padding:22px 16px 8px;text-align:center;cursor:text;isolation:isolate}
+.ash .aamt::before{content:"";position:absolute;inset:0 8% 10%;z-index:-1;background:radial-gradient(60% 70% at 50% 45%,color-mix(in srgb,var(--c) 26%,transparent),transparent 72%);opacity:.9;transition:opacity .4s}
+.aar{display:inline-flex;align-items:baseline;justify-content:center;gap:8px;max-width:100%}.ash #aa{direction:ltr}
+.ash #aa{width:auto;field-sizing:content;min-width:1.2ch;max-width:78vw;font-size:46px;font-weight:800;letter-spacing:-.5px;line-height:1.25;color:var(--txt);caret-color:var(--c);padding:0!important;text-align:center;font-variant-numeric:tabular-nums}
+.ash #aa::placeholder{color:color-mix(in srgb,var(--txt) 22%,transparent)}
+.aar em{font-style:normal;font-size:15px;font-weight:600;color:var(--mute)}
+.ash .aamt .hint{display:block;min-height:22px;margin:4px 0 0;font-size:13px;color:var(--mute);line-height:1.7;transition:color .2s}
+.ash .aamt .hint.err{color:var(--neg)}
+@keyframes shk{0%,100%{transform:none}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+@keyframes bump{40%{transform:scale(1.04)}}
+.aamt.shk .aar{animation:shk .42s var(--e-out)}
+.aamt.bump .aar{animation:bump .3s var(--e-pop)}
+.aqk{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0 16px}
+.aqk button{background:var(--c2);color:var(--txt);border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:600;min-height:34px;transition:transform .25s var(--e-out),background .2s}
+.aqk button:active{transform:scale(.94);transition-duration:.08s;background:color-mix(in srgb,var(--c) 30%,var(--c2))}
+.aqk [data-z]{direction:ltr;font-variant-numeric:tabular-nums;letter-spacing:.5px}
+.aqk [data-q="0"]{color:var(--mute);background:none;box-shadow:inset 0 0 0 1px var(--line)}
+.agrp{background:var(--card);border-radius:20px;padding:2px 0}
+.arow{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:8px;padding:10px 14px;min-height:56px}
+.arow+.arow{border-top:1px solid var(--line)}
+.alb{font-size:13px;color:var(--mute);font-weight:600}
+.ascr{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:-4px -14px -4px 0;padding:4px 0 4px 14px;-webkit-mask:linear-gradient(to left,#000 85%,transparent);mask:linear-gradient(to left,#000 85%,transparent)}
+.ascr::-webkit-scrollbar{display:none}
+.ascr .chip{flex:none;white-space:nowrap;min-height:36px;transition:background .2s,box-shadow .2s,transform .25s var(--e-out)}
+.ascr .chip:active{transform:scale(.95);transition-duration:.08s}
+.agrp .adq{display:flex;gap:4px;background:var(--c2);border-radius:14px;padding:3px;min-width:0}
+.agrp .adq button{background:none;border-radius:11px;padding:8px 10px;font-size:13px;font-weight:700;color:var(--mute);min-height:36px;transition:background .25s var(--e-out),color .2s,box-shadow .25s}
+.agrp .adq button.on{background:var(--card);color:var(--txt);box-shadow:0 2px 8px -2px rgba(0,0,0,.35),inset 0 0 0 1px color-mix(in srgb,var(--c) 55%,transparent)}
+.agrp .adq .adc{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;color:var(--txt);font-weight:600}
+.agrp .adq .adc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.agrp #an{background:none!important;border:0!important;box-shadow:none!important;padding:8px 0!important;margin:0;font-size:15px;min-width:0;width:100%;outline:0}
+.ash .aopt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.ash .aopt .rcp{margin:0;min-width:0}
+.ash .rbox,.aswt{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:100%;min-height:50px;border-radius:16px;font-size:13px;font-weight:600;color:var(--mute);background:var(--card);border:0;padding:10px;transition:background .25s var(--e-out),color .2s,box-shadow .25s,transform .25s var(--e-out)}
+.aswt:active,.ash .rbox:active{transform:scale(.97);transition-duration:.08s}
+.aswt.on{color:var(--txt);background:color-mix(in srgb,var(--c) 20%,var(--card));box-shadow:inset 0 0 0 1.5px var(--c)}
+.aswt.on svg{animation:spin1 .5s var(--e-out)}
+@keyframes spin1{from{transform:rotate(-180deg)}}
+.ash .aopt .rcp:has(img){grid-column:1/-1;order:2}
+.afoot{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom));margin:14px -16px calc(-20px - env(safe-area-inset-bottom));padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(to bottom,transparent,var(--bg) 30%);z-index:2}
+.afoot .btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;font-size:16px;border-radius:18px;transition:opacity .25s,transform .25s var(--e-out),filter .25s}
+.afoot .btn:active{transform:scale(.97);transition-duration:.08s}
+.afoot .btn.dim{opacity:.55}
+.afoot .btn b{font-weight:800;direction:ltr;font-variant-numeric:tabular-nums}
+.afoot .btn b:not(:empty)::before{content:"·";margin-inline-end:10px;opacity:.6}
+.ash #adl{margin-top:6px}
+@media (min-width:900px){.afoot{bottom:-22px;margin-bottom:-22px;padding-bottom:16px}.ash #aa{max-width:420px}}
 /* v2.3 motion */
 @keyframes dnIn{from{stroke-dasharray:0 400}}
 @keyframes dnSpin{from{transform:rotate(-200deg) scale(.86);opacity:.4}}
@@ -522,16 +579,20 @@ html .qk:active{scale:.92}
 <nav id="tabs"><button data-v="home" aria-label="خانه"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 9.5V20h14V9.5"/></svg><small>خانه</small></button><button data-v="acc" aria-label="حساب‌ها"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10.5h18M16.5 15h1.5"/></svg><small>حساب‌ها</small></button><button data-v="tx" aria-label="تراکنش‌ها"><svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/></svg><small>تراکنش‌ها</small></button><button data-v="bud" aria-label="بودجه"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/></svg><small>بودجه</small></button><button data-v="set" aria-label="تنظیمات"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><small>تنظیمات</small></button></nav>
 
 <div class="bg" id="abg"><div class="sheet ash" id="ash">
-  <div class="ahd"><i id="aic"></i><h2 id="at"></h2></div>
-  <div class="aamt"><input id="aa" inputmode="decimal" placeholder="0" autocomplete="off"><div class="hint" id="ah"></div></div>
+  <div class="ahd"><i id="aic"></i><div class="aht"><h2 id="at"></h2><small id="aty"></small></div><button type="button" class="axb" id="ax" aria-label="بستن"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <label class="aamt" for="aa"><span class="aar"><input id="aa" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="مبلغ"><em id="aun"></em></span><span class="hint" id="ah"></span></label>
+  <div class="aqk" id="aqk"><button type="button" data-z="1">000</button><button type="button" data-q="50000">+50 هزار</button><button type="button" data-q="100000">+100 هزار</button><button type="button" data-q="1000000">+1 میلیون</button><button type="button" data-q="0" aria-label="پاک کردن مبلغ">پاک</button></div>
   <div class="chips" id="asg"></div>
   <select id="acat" hidden></select>
-  <div id="atgw" style="display:none"><div class="lbl">تگ</div><div class="chips" id="atg"></div></div>
-  <div class="lbl">حساب</div><div class="chips" id="aacc"></div><select id="aac" hidden></select>
-  <div class="lbl">تاریخ</div><div class="adq" id="adq"><button type="button" data-dq="0">امروز</button><button type="button" data-dq="-1">دیروز</button><button type="button" class="adc" id="adc">📅 <span id="adlbl"></span></button></div><div hidden><select id="add2"></select><select id="adm"></select><select id="ady"></select></div>
-  <div class="lbl">توضیح</div><input id="an" placeholder="اختیاری..." autocomplete="off">
-  <div class="aopt"><div class="rcp" id="arcp"><button type="button" class="rbox" id="apic">📷 عکس رسید</button></div><button class="chip" id="arc" type="button">🔁 تکرار ماهانه</button></div>
-  <div class="two"><button class="btn" id="as">ذخیره</button><button class="btn s" id="ax">بستن</button></div>
+  <div class="agrp">
+    <div class="arow" id="atgw" style="display:none"><span class="alb">تگ</span><div class="chips ascr" id="atg"></div></div>
+    <div class="arow"><span class="alb">حساب</span><div class="chips ascr" id="aacc"></div></div>
+    <div class="arow"><span class="alb">تاریخ</span><div class="adq" id="adq"><button type="button" data-dq="0">امروز</button><button type="button" data-dq="-1">دیروز</button><button type="button" class="adc" id="adc"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg><span id="adlbl"></span></button></div></div>
+    <div class="arow"><span class="alb">توضیح</span><input id="an" placeholder="اختیاری" autocomplete="off"></div>
+  </div>
+  <select id="aac" hidden></select><div hidden><select id="add2"></select><select id="adm"></select><select id="ady"></select></div>
+  <div class="aopt"><div class="rcp" id="arcp"><button type="button" class="rbox" id="apic"><svg viewBox="0 0 24 24"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.4l1.3-2h5.6l1.3 2h1.4A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.3" r="3.3"/></svg><span>عکس رسید</span></button></div><button class="aswt" id="arc" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M17 3l3 3-3 3"/><path d="M4 11V9.5A3.5 3.5 0 0 1 7.5 6H20"/><path d="M7 21l-3-3 3-3"/><path d="M20 13v1.5a3.5 3.5 0 0 1-3.5 3.5H4"/></svg><span>تکرار ماهانه</span></button></div>
+  <div class="afoot"><button class="btn" id="as"><span>ذخیره</span><b id="asv"></b></button></div>
   <button class="mb" id="adl" style="color:var(--neg);text-align:center;display:none">حذف تراکنش</button>
 </div></div>
 <div class="bg" id="qbg"><div class="sheet">
@@ -802,7 +863,7 @@ function vSet(){
   <div class="sgt">بکاپ</div><div class="sg">${(()=>{const lb=localStorage.getItem('bd-lastbk'),old=!lb||(D(today())-D(lb))/864e5>7;return row('icl','cl','#3b82f6','ارسال بکاپ به Files / iCloud',(lb?'آخرین بکاپ: '+jd(lb):'هنوز بکاپ نگرفتی')+(old?' · ⏰ وقت بکاپ جدیده':''),ch)})()}${row('ex','⬇','#9ccc65','ذخیره‌ی بکاپ','خروجی فایل JSON',ch)}${row('im','⬆','#4dd0e1','بازیابی از فایل','جایگزینی با فایل بکاپ',ch)}</div>
   <div class="sgt">ورود و خروج اطلاعات</div><div class="sg">${row('csv','📊','#ffd21f','خروجی اکسل (CSV)','همه‌ی تراکنش‌ها با تاریخ شمسی',ch)}${row('imcsv','📊','#2fe6d3','وارد کردن از اکسل (CSV)','تاریخ، نوع، دسته، حساب، مبلغ، توضیح',ch)}${row('impc','📥','#ff9f43','وارد کردن بکاپ CANdo','اطلاعات اپ مالی قبلی را اضافه کن',ch)}</div>
   <div class="sgt">منطقه‌ی خطر</div><div class="sg">${row('wipe','🗑','#ff5c7a','پاک کردن همه‌ی اطلاعات','تراکنش‌ها، حساب‌ها، دسته‌ها و بودجه‌ها','','dng')}</div>
-  <div class="msg" id="msg" style="text-align:center"></div><div class="empty" style="font-size:12px;padding:10px">اطلاعات فقط روی همین دستگاه ذخیره می‌شود.<br>نسخه‌ی 2.3</div>`;
+  <div class="msg" id="msg" style="text-align:center"></div><div class="empty" style="font-size:12px;padding:10px">اطلاعات فقط روی همین دستگاه ذخیره می‌شود.<br>نسخه‌ی 2.4</div>`;
 }
 let _pv='home';
 function render(){
@@ -974,7 +1035,7 @@ function compressImg(file,max=900){return new Promise(res=>{
     cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
     res(cv.toDataURL('image/jpeg',.72));
   };img.onerror=()=>res(null);img.src=rd.result};rd.onerror=()=>res(null);rd.readAsDataURL(file)})}
-function resetRcp(){ADI=null;const el=$('arcp');if(!el)return;el.innerHTML='<button type="button" class="rbox" id="apic">📷 افزودن عکس رسید</button>';const ap=$('apic');if(ap)ap.onclick=()=>$('fii').click()}
+function resetRcp(){ADI=null;const el=$('arcp');if(!el)return;el.innerHTML='<button type="button" class="rbox" id="apic"><svg viewBox="0 0 24 24"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.4l1.3-2h5.6l1.3 2h1.4A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.3" r="3.3"/></svg><span>عکس رسید</span></button>';const ap=$('apic');if(ap)ap.onclick=()=>$('fii').click()}
 function setRcp(src){ADI=src;const el=$('arcp');if(!el)return;
   el.innerHTML=`<img src="${src}" alt="رسید"><button type="button" class="rrm" id="armv">✕ حذف عکس</button>`;
   $('armv').onclick=()=>resetRcp()}
@@ -982,13 +1043,14 @@ $('fii').onchange=async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)
   try{const d=await compressImg(fl);if(d)setRcp(d)}catch(x){}};
 (function(){const ap=$('apic');if(ap)ap.onclick=()=>$('fii').click()})();
 
-function openAdd(id,pre,edit){pre=pre||{};EDT=edit||null;const c=cat(id);ac=id;$('at').textContent=(edit?'ویرایش ':'')+c.n;$('aic').innerHTML=CIC(c.e);$('ash').style.setProperty('--c',c.c);$('aa').value=pre.a||'';fmtIn($('aa'));$('an').value=pre.n||'';
+function openAdd(id,pre,edit){pre=pre||{};EDT=edit||null;const c=cat(id);ac=id;$('at').textContent=(edit?'ویرایش ':'')+c.n;$('aty').textContent=c.t==='in'?'درآمد':'هزینه';$('ash').classList.toggle('isin',c.t==='in');$('aun').textContent=S.u;$('aic').innerHTML=CIC(c.e);$('ash').style.setProperty('--c',c.c);$('aa').value=pre.a||'';fmtIn($('aa'));$('an').value=pre.n||'';
   if(edit&&edit.img)setRcp(edit.img);else resetRcp();
   dsel(pre.d||(S.mode==='d'?A:today()));adSync();
   $('acat').innerHTML=S.cats.filter(x=>x.t===c.t).map(x=>`<option value="${x.id}"${x.id===id?' selected':''}>${x.e} ${esc(x.n)}</option>`).join('');
   ATG=edit?edit.g||'':'';atgR();$('aac').innerHTML=S.accs.map(x=>`<option value="${x.id}"${x.id===pre.ac?' selected':''}>${esc(x.n)}</option>`).join('');aaccR();
-  $('adl').style.display=edit?'':'none';$('arc').style.display=edit?'none':'';RECON=false;$('arc').classList.remove('on');hint();if(pre.a||edit)$('asg').innerHTML='';else sugg();$('abg').classList.add('open');if(!edit)setTimeout(()=>$('aa').focus(),60)}
-const hint=()=>{const n=num($('aa').value);$('ah').textContent=n?f(n)+' '+S.u:''};
+  $('adl').style.display=edit?'':'none';$('arc').style.display=edit?'none':'';RECON=false;$('arc').classList.remove('on');$('arc').setAttribute('aria-pressed','false');hint();if(pre.a||edit)$('asg').innerHTML='';else sugg();$('abg').classList.add('open');if(!edit)setTimeout(()=>$('aa').focus(),60)}
+const amtW=n=>{n=Math.round(n);if(n<1000)return f(n);const b=Math.floor(n/1e9),m=Math.floor(n%1e9/1e6),k=Math.floor(n%1e6/1e3),r=n%1e3,p=[];if(b)p.push(b+' میلیارد');if(m)p.push(m+' میلیون');if(k)p.push(k+' هزار');if(r)p.push(String(r));return p.join(' و ')};
+const hint=()=>{const n=num($('aa').value);$('ah').textContent=n?amtW(n)+' '+S.u:'';$('ah').classList.remove('err');$('asv').textContent=n?f(n):'';$('as').classList.toggle('dim',!n);const v=$('aa').value||'0',dg=(v.match(/\d/g)||[]).length,oc=v.length-dg;$('aa').style.width=(Math.max(1,dg)*1+oc*.45+.3)+'ch'};
 $('aa').oninput=()=>{fmtIn($('aa'));hint()};
 let SG=[];
 function sugg(){const el=$('asg');el.innerHTML='';SG=[];return;if(EDT){el.innerHTML='';return}const id=$('acat').value,L=S.tx.filter(x=>x.t!=='tr'&&x.c===id).sort((p,q)=>q.d.localeCompare(p.d)||q.id.localeCompare(p.id)).slice(0,40);
@@ -1002,8 +1064,9 @@ $('aacc').onclick=e=>{if(e.target.closest('[data-trf]')){const am=$('aa').value;
 function atgR(){const c=cat($('acat').value),L=(c&&c.tg)||[];if(ATG&&!L.includes(ATG))ATG='';$('atgw').style.display=L.length?'':'none';$('atg').innerHTML=L.map(g=>`<button class="chip${ATG===g?' on':''}" type="button" data-g="${esc(g)}">${esc(g)}</button>`).join('')}
 $('atg').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;ATG=ATG===b.dataset.g?'':b.dataset.g;atgR()};
 $('acat').onchange=()=>{sugg();atgR()};
-$('arc').onclick=()=>{RECON=!RECON;$('arc').classList.toggle('on',RECON)};
-$('as').onclick=()=>{const a=num($('aa').value);if(!a){$('ah').textContent='مبلغ را وارد کن';return}const cid=$('acat').value,c=cat(cid),d=j2i(+$('ady').value,+$('adm').value,+$('add2').value),o={d,a,c:cid,ac:$('aac').value,n:$('an').value.trim(),t:c.t,img:ADI||null,g:ATG||''};
+$('arc').onclick=()=>{RECON=!RECON;$('arc').classList.toggle('on',RECON);$('arc').setAttribute('aria-pressed',RECON?'true':'false')};
+$('aqk').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=num($('aa').value);let v;if(b.dataset.z)v=n?n*1000:0;else v=+b.dataset.q?n+ +b.dataset.q:0;$('aa').value=v?String(v):'';fmtIn($('aa'));hint();const a=$('aamt')||document.querySelector('.aamt');a.classList.remove('bump');void a.offsetWidth;if(v)a.classList.add('bump')};
+$('as').onclick=()=>{const a=num($('aa').value);if(!a){$('ah').textContent='اول مبلغ رو بنویس';$('ah').classList.add('err');const am=document.querySelector('.aamt');am.classList.remove('shk');void am.offsetWidth;am.classList.add('shk');$('aa').focus();return}const cid=$('acat').value,c=cat(cid),d=j2i(+$('ady').value,+$('adm').value,+$('add2').value),o={d,a,c:cid,ac:$('aac').value,n:$('an').value.trim(),t:c.t,img:ADI||null,g:ATG||''};
   const an=anomaly(o);if(an&&!(EDT&&EDT.a===a)&&!$('as')._ok){askC(an,()=>{$('as')._ok=1;$('as').click()});return}$('as')._ok=0;
   if(EDT)Object.assign(EDT,o);else{o.id=Date.now().toString(36)+Math.random().toString(36).slice(2,5);S.tx.push(o);if(RECON){S.rec=S.rec||[];S.rec.push({id:o.id,t:o.t,c:cid,a,ac:o.ac,n:o.n,day:jp(d)[2],last:first(d)})}}
   save();$('abg').classList.remove('open');render();if(o.t==='out')budAlert(cid,d)};
